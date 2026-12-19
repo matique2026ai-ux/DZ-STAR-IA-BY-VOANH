@@ -22,6 +22,7 @@ const state = {
 const decors = new Map();
 let voixH = null;
 let voixF = null;
+const voixParLangue = { ar: { H: null, F: null }, fr: { H: null, F: null } };
 
 
 // ————— langue de l'interface : العربية (défaut) / Français, mémorisée —————
@@ -51,6 +52,9 @@ const I18N = {
     prenomChange: (n) => `الاسم المحفوظ: ${n}. بدّلو هنا إذا حبيت.`,
     articleReopened: (id) => `المقال رقم ${id} رجع من مقالاتي.`,
     voixOn: "🔊 الصوت: شغّال", voixOff: "🔇 الصوت: ساكت",
+    analyseEcoute: "الصوتان يسمعان سؤالك…", analyseH: "الصوت الرجالي · إعادة صياغة",
+    analyseF: "الصوت النسائي · سؤال موازٍ", analysePrenom: "الصوت النسائي · الاسم",
+    analyseMethode: "الصوت الرجالي · الطريقة", analyseSecours: "راني نقرا سؤالك ونحضّر لك الأسئلة.",
     vive: (n) => n ? `${n}، تحيا الجزائر!` : "تحيا الجزائر!",
     intro: (n) => [["F", `شكون هذا ${n}؟`], ["H", "يا ملاكي، راني نخدم. حنا جديين في الجزائر، ما تبدايش."], ["F", "انت ما تبداش. سقسيه واش يحب."], ["H", "صحيت خويا، واش تحب؟"]],
   },
@@ -79,6 +83,9 @@ const I18N = {
     prenomChange: (n) => `Prénom mémorisé : ${n}. Change-le ici si tu veux.`,
     articleReopened: (id) => `Article n°${id} rouvert depuis l’archive.`,
     voixOn: "🔊 Voix : ON", voixOff: "🔇 Voix : OFF",
+    analyseEcoute: "Les voix écoutent ton brouillon…", analyseH: "IA homme · reformulation",
+    analyseF: "IA femme · question parallèle", analysePrenom: "IA femme · prénom",
+    analyseMethode: "IA homme · méthode", analyseSecours: "Je lis ta question et je prépare les questions.",
     vive: (n) => n ? `${n}, vive l’Algérie !` : "Vive l’Algérie !",
     intro: (n) => [["F", `C’est qui, ce ${n} ?`], ["H", "Mon ange, je travaille. On est sérieux en Algérie, ne commence pas."], ["F", "Toi, ne commence pas. Demande-lui ce qu’il veut."], ["H", "Ok frère, tu veux quoi ?"]],
   },
@@ -91,12 +98,17 @@ const t = (cle, ...args) => {
   return typeof valeur === "function" ? valeur(...args) : valeur;
 };
 function appliquerLangue(nouvelle) {
+  // Changer de langue coupe immédiatement toute parole en cours/en file :
+  // aucune phrase de l'autre langue ne doit finir après le basculement.
+  arreterParole();
   langue = I18N[nouvelle] ? nouvelle : "ar";
   try { localStorage.setItem("dz-lang", langue); } catch (_) {}
   document.documentElement.lang = langue;
   document.documentElement.dir = langue === "ar" ? "rtl" : "ltr";
   $$("[data-i18n]").forEach((element) => { element.textContent = t(element.dataset.i18n); });
-  $("#nav-lang").textContent = langue === "ar" ? "Français" : "العربية";
+  // Les deux langues visibles, l'active marquée ✓ (le seul nom de l'autre
+  // langue prêtait à confusion).
+  $("#nav-lang").textContent = langue === "ar" ? "العربية ✓ | Français" : "العربية | Français ✓";
   $("#voix").textContent = t(state.voixActive ? "voixOn" : "voixOff");
   chargerVoix();
   rafraichirHistorique();
@@ -141,13 +153,20 @@ const PHRASES_VOIX_AR = [
   [/^Dix illustrations algériennes ont été demandées[^.]*\. (\d+) image/, (m) => `طلبنا عشر صور جزائرية. ${m[1]} صورة واجدة.`],
   [/^J’assemble l’article/, () => "راني نجمع المقال مع التنسيق والصور والمصادر تاعو."],
   [/^L’article « (.+) » est livré\./, (m) => `المقال «${m[1]}» واجد. تحفظ في مقالاتي والأنيماسيون تاعو جاهزة.`],
-  [/^Une erreur a interrompu la mission : (.+)$/, (m) => `غلطة وقفت المهمة: ${m[1]}`],
+  [/^Une erreur a interrompu la mission : (.+)$/, () => "غلطة وقفت المهمة. شوف التفاصيل مكتوبة في الورشة."],
 ];
-function traduireVoix(texte) {
+function traduireVoix(texte, secours) {
   if (langue !== "ar" || !texte) return texte;
   for (const [motif, rendre] of PHRASES_VOIX_AR) {
     const m = String(texte).match(motif);
     if (m) return rendre(m);
+  }
+  // Texte libre venu du serveur (analyse du brouillon, détail d'erreur…)
+  // encore en français : il ne doit JAMAIS être prononcé tel quel quand
+  // l'arabe est choisi. On dit une phrase arabe de secours à la place ;
+  // le texte d'origine reste visible dans le flux/les cartes.
+  if (!/[\u0600-\u06FF]/.test(texte) && /[A-Za-zÀ-ÿ]{3,}/.test(texte)) {
+    return secours || "راني نخدم على مقالك، استنى شوية.";
   }
   return texte;
 }
@@ -155,13 +174,25 @@ const langueParole = (texte) => /[\u0600-\u06FF]/.test(texte || "") ? "ar-DZ" : 
 
 function chargerVoix() {
   if (!("speechSynthesis" in window)) return;
-  const prefixe = langue === "ar" ? "ar" : "fr";
-  const choisies = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith(prefixe));
-  const toutes = choisies.length ? choisies : speechSynthesis.getVoices();
-  const hommes = toutes.filter((voice) => /paul|thomas|henri|nicolas|daniel|jerome|male|homme/i.test(voice.name));
-  const femmes = toutes.filter((voice) => /virginie|amelie|amélie|audrey|julie|marie|celine|céline|female|femme/i.test(voice.name));
-  voixH = hommes[0] || toutes[0] || null;
-  voixF = femmes[0] || toutes[1] || voixH;
+  const toutes = speechSynthesis.getVoices();
+  const nomsH = /paul|thomas|henri|nicolas|daniel|jerome|naayf|shakir|hamed|majed|male|homme/i;
+  const nomsF = /virginie|amelie|amélie|audrey|julie|marie|celine|céline|hoda|salma|zariyah|amina|layla|female|femme/i;
+  for (const prefixe of ["ar", "fr"]) {
+    // Uniquement des voix de CETTE langue : jamais de repli sur une voix
+    // française pour lire de l'arabe (ni l'inverse). Sans voix assortie,
+    // on laisse utterance.lang guider le navigateur.
+    const choisies = toutes.filter((voice) => voice.lang.toLowerCase().startsWith(prefixe));
+    const hommes = choisies.filter((voice) => nomsH.test(voice.name));
+    const femmes = choisies.filter((voice) => nomsF.test(voice.name));
+    voixParLangue[prefixe].H = hommes[0] || choisies.find((v) => !nomsF.test(v.name)) || null;
+    voixParLangue[prefixe].F = femmes[0] || choisies.find((v) => v !== voixParLangue[prefixe].H) || voixParLangue[prefixe].H;
+  }
+  voixH = voixParLangue[langue].H;
+  voixF = voixParLangue[langue].F;
+}
+function voixPour(texte, voix) {
+  const prefixe = langueParole(texte).slice(0, 2);
+  return voixParLangue[prefixe]?.[voix === "F" ? "F" : "H"] || null;
 }
 
 if ("speechSynthesis" in window) {
@@ -169,9 +200,9 @@ if ("speechSynthesis" in window) {
   speechSynthesis.onvoiceschanged = chargerVoix;
 }
 
-function parler(texte, voix = "H") {
+function parler(texte, voix = "H", secours) {
   if (!state.voixActive || !("speechSynthesis" in window) || !texte || state.enLecture) return;
-  state.fileTTS.push({ texte: String(traduireVoix(texte)).slice(0, 500), voix });
+  state.fileTTS.push({ texte: String(traduireVoix(texte, secours)).slice(0, 500), voix });
   if (state.fileTTS.length > 4) state.fileTTS = state.fileTTS.slice(-3);
   viderFileTTS();
 }
@@ -183,7 +214,7 @@ function viderFileTTS() {
   const utterance = new SpeechSynthesisUtterance(texte);
   utterance.lang = langueParole(texte);
   utterance.rate = 1.04;
-  const voice = voix === "F" ? voixF : voixH;
+  const voice = voixPour(texte, voix);
   if (voice) utterance.voice = voice;
   utterance.onend = utterance.onerror = () => {
     state.enParole = false;
@@ -491,22 +522,22 @@ async function analyserBrouillon() {
   const brouillon = $("#question").value.trim();
   if (brouillon.length < 12 || !state.clesArmees || !state.prenom) return;
   const sequence = ++state.analyseSequence;
-  $("#analyse").innerHTML = '<p class="muted">Les voix écoutent ton brouillon…</p>';
+  $("#analyse").innerHTML = `<p class="muted">${esc(t("analyseEcoute"))}</p>`;
   try {
     const response = await fetch("/api/brouillon/analyser", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prenom: state.prenom, brouillon }),
+      body: JSON.stringify({ prenom: state.prenom, brouillon, langue }),
     });
     const data = await response.json();
     if (sequence !== state.analyseSequence) return;
     if (!response.ok) throw new Error(data.erreur || "Analyse indisponible");
     $("#analyse").innerHTML = "";
-    analyseItem("h", "IA homme · reformulation", data.question_reformulee || "Encore un peu de matière.");
-    (data.questions_femmes || []).forEach((question) => analyseItem("f", "IA femme · question parallèle", question));
-    analyseItem("f", "IA femme · prénom", data.analyse_prenom);
-    analyseItem("h", "IA homme · méthode", data.remarques_homme);
-    if (data.question_reformulee) parler(data.question_reformulee, "H");
-    if (data.questions_femmes?.[0]) parler(data.questions_femmes[0], "F");
+    analyseItem("h", t("analyseH"), data.question_reformulee || "Encore un peu de matière.");
+    (data.questions_femmes || []).forEach((question) => analyseItem("f", t("analyseF"), question));
+    analyseItem("f", t("analysePrenom"), data.analyse_prenom);
+    analyseItem("h", t("analyseMethode"), data.remarques_homme);
+    if (data.question_reformulee) parler(data.question_reformulee, "H", t("analyseSecours"));
+    if (data.questions_femmes?.[0]) parler(data.questions_femmes[0], "F", t("analyseSecours"));
   } catch (error) {
     if (sequence === state.analyseSequence) $("#analyse").innerHTML = `<p class="muted">${esc(error.message)}</p>`;
   }
@@ -632,7 +663,7 @@ function lireScene() {
     const utterance = new SpeechSynthesisUtterance(scene.texte || "");
     utterance.lang = langueParole(scene.texte || "");
     utterance.rate = 1.04;
-    const voice = scene.voix === "F" ? voixF : voixH;
+    const voice = voixPour(scene.texte || "", scene.voix);
     if (voice) utterance.voice = voice;
     utterance.onend = suivante;
     utterance.onerror = suivante;

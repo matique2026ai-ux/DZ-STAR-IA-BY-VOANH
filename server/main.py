@@ -68,6 +68,7 @@ class DemandeObservation(BaseModel):
 class DemandeAnalyse(BaseModel):
     prenom: str = ""
     brouillon: str
+    langue: str = "fr"
 
 
 class DemandeClassification(BaseModel):
@@ -246,6 +247,15 @@ async def analyser_brouillon(d: DemandeAnalyse) -> JSONResponse:
     prompt = agents.ANALYSE_SAISIE.format(
         prenom=prenom or "ami", brouillon=brouillon,
         memoire_algerienne=memoire.contexte(prenom))
+    # Les deux voix parlent la langue choisie dans l'interface : sans cette
+    # consigne, l'analyse revenait en français et était prononcée telle
+    # quelle même quand l'arabe était choisi.
+    if d.langue == "ar":
+        prompt += ("\nLANGUE DE RÉPONSE OBLIGATOIRE : écris TOUTES les valeurs "
+                   "du JSON en arabe (dialecte algérien simple et clair), "
+                   "aucune phrase en français.")
+    else:
+        prompt += "\nLANGUE DE RÉPONSE OBLIGATOIRE : écris toutes les valeurs du JSON en français."
     try:
         brut = await fleet.FLOTTE.call(
             [{"role": "user", "content": prompt}], 700, 0.4)
