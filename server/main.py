@@ -115,21 +115,30 @@ async def demarrage() -> None:
                            "« Clés API Agnes », ou remplis cles.json."})
 
 
+# Jamais de cache navigateur sur l'interface : après une mise à jour,
+# l'ancien hud.js en cache redemandait prénom et clés et gardait
+# l'ancien design. no-store force la version fraîche à chaque lancement.
+_SANS_CACHE = {"Cache-Control": "no-store, no-cache, must-revalidate",
+               "Pragma": "no-cache", "Expires": "0"}
+
+
 @app.get("/", response_class=HTMLResponse)
 async def hud() -> HTMLResponse:
-    return (WEB / "index.html").read_text(encoding="utf-8")
+    return HTMLResponse((WEB / "index.html").read_text(encoding="utf-8"),
+                        headers=_SANS_CACHE)
 
 
 @app.get("/hud.js")
 async def hud_js() -> HTMLResponse:
     return HTMLResponse((WEB / "hud.js").read_text(encoding="utf-8"),
-                        media_type="application/javascript")
+                        media_type="application/javascript",
+                        headers=_SANS_CACHE)
 
 
 @app.get("/hud.css")
 async def hud_css() -> HTMLResponse:
     return HTMLResponse((WEB / "hud.css").read_text(encoding="utf-8"),
-                        media_type="text/css")
+                        media_type="text/css", headers=_SANS_CACHE)
 
 
 app.mount("/media", StaticFiles(directory=str(fleet.MEDIA), check_dir=False),
@@ -181,6 +190,10 @@ async def liste_styles() -> JSONResponse:
 
 @app.get("/api/flotte")
 async def flotte() -> JSONResponse:
+    if not fleet.FLOTTE.cles:
+        # Re-lecture du fichier stable : des clés sauvegardées ne doivent
+        # jamais être redemandées (course au démarrage, fichier restauré).
+        fleet.FLOTTE.charger()
     return JSONResponse({"cles": fleet.FLOTTE.stats(),
                          "armee": bool(fleet.FLOTTE.cles),
                          "origine": fleet.FLOTTE.origine,

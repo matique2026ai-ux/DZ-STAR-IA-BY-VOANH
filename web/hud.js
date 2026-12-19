@@ -86,6 +86,9 @@ const I18N = {
     regNom: "اسمك", regSave: "احفظ", regLangue: "لغة الواجهة والصوتين",
     regArticleLangue: "لغة المقال الافتراضية", regStyle: "ستايل الصور الافتراضي",
     regFormat: "شكل الفيديو الافتراضي", regVoix: "الصوتان",
+    regCles: "مفاتيح Agnes", regClesBtn: "بدّل المفاتيح",
+    regClesOk: "✅ المفاتيح مسجلة ومحفوظة في حاسوبك.",
+    regClesKo: "❌ ما كان حتى مفتاح محفوظ بعد.",
     voixOnCourt: "شغّال", voixOffCourt: "ساكت",
     regSaved: "✅ تحفظت الإعدادات.",
     confirmDelete: (titre) => `تمسح المقال «${titre}» نهائيًا مع صورو وفيديوهاتو؟`,
@@ -164,6 +167,9 @@ const I18N = {
     errServeur: "Le serveur local ne répond pas : vérifie que la fenêtre noire est ouverte.",
     errIntrouvable: "Introuvable dans l’archive.",
     errFfmpeg: "Rendu vidéo absent : relance STARSHIP, il l’installe tout seul.",
+    regCles: "Clés Agnes", regClesBtn: "Changer les clés",
+    regClesOk: "✅ Clés enregistrées sur ta machine.",
+    regClesKo: "❌ Aucune clé enregistrée pour le moment.",
     questionVide: "Écris d’abord ta question.",
     intro: (n) => [["F", `C’est qui, ce ${n} ?`], ["H", "Mon ange, je travaille. On est sérieux en Algérie, ne commence pas."], ["F", "Toi, ne commence pas. Demande-lui ce qu’il veut."], ["H", "Ok frère, tu veux quoi ?"]],
   },
@@ -225,6 +231,12 @@ function frame(id) {
   $$(".frame").forEach((element) => element.classList.toggle("active", element.id === id));
   $("#chargement")?.classList.add("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
+  const navParFrame = { "frame-accueil": "#nav-atelier", "frame-question": "#nav-question",
+    "frame-mission": "#nav-archive", "frame-reglages": "#nav-reglages",
+    "frame-connaissances": "#nav-connaissances", "frame-medias": "#nav-medias",
+    "frame-prenom": "#nav-prenom" };
+  $$(".nav-options button").forEach((b) => b.classList.toggle("actif", ("#" + b.id) === navParFrame[id]));
+  if (window.__animerEcran) window.__animerEcran(id);
 }
 
 function mode(texte) {
@@ -444,10 +456,10 @@ function pousserChart(chart) {
       type: chart.type === "line" ? "line" : "bar",
       data: { labels: chart.labels || [], datasets: [{
         label: chart.titre || "Valeur", data: chart.data || [],
-        borderColor: "#006233", backgroundColor: "rgba(0, 98, 51, .18)", borderWidth: 2,
+        borderColor: "#0b5d46", backgroundColor: "rgba(0, 98, 51, .18)", borderWidth: 2,
       }] },
       options: { responsive: true, plugins: { legend: { display: false } },
-        scales: { x: { ticks: { color: "#68776e", maxRotation: 45 } }, y: { ticks: { color: "#68776e" }, beginAtZero: true } } },
+        scales: { x: { ticks: { color: "#707a68", maxRotation: 45 } }, y: { ticks: { color: "#707a68" }, beginAtZero: true } } },
     });
   }
   const note = document.createElement("p");
@@ -1034,7 +1046,7 @@ async function classerConnaissances() {
 
 function appliquerTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem("dz-theme", theme); } catch (_) {}
+  try { localStorage.setItem("dz-theme-v2", theme); } catch (_) {}
   $("#theme").textContent = theme === "nuit" ? "☀️" : "🌙";
 }
 
@@ -1045,7 +1057,7 @@ $("#nav-atelier").addEventListener("click", async () => {
   await Promise.all([rafraichirHistorique(), chargerSante()]);
 });
 $("#accueil-nouveau").addEventListener("click", allerQuestion);
-$("#nav-reglages").addEventListener("click", () => { majReglages(); frame("frame-reglages"); });
+$("#nav-reglages").addEventListener("click", () => { majReglages(); majRegCles(); frame("frame-reglages"); });
 $("#archive-search").addEventListener("input", rendreHistorique);
 $("#nav-archive").addEventListener("click", async () => { frame("frame-mission"); await rafraichirHistorique(); });
 $("#nav-prenom").addEventListener("click", () => {
@@ -1156,14 +1168,15 @@ function rendreAccueil() {
     [state.archiveCount, t("statArticles")],
     [sante.videos ?? 0, t("statVideos")],
     [sante.cles ?? 0, t("statCles")],
-  ].map(([v, l]) => `<div class="stat-card"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join("");
+  ].map(([v, l]) => `<div class="stat-card shadow-doux hover:shadow-carte"><strong data-compteur="${esc(v)}">${esc(v)}</strong><span>${esc(l)}</span></div>`).join("");
   const derniers = state.archive.slice(0, 5);
   $("#accueil-articles").innerHTML = derniers.length ? derniers.map((e) => `
-    <button class="accueil-article" type="button" data-id="${e.id}">
-      <span class="accueil-article-titre">#${e.id} — ${esc(e.titre || e.question)}</span>
+    <button class="accueil-article shadow-doux hover:shadow-carte" type="button" data-id="${e.id}">
+      <span class="accueil-vignette" aria-hidden="true">✦</span>
+      <span class="accueil-article-corps"><span class="accueil-article-titre">#${e.id} — ${esc(e.titre || e.question)}</span>
       <span class="histo-meta"><span class="badge">${e.langue === "ar" ? t("badgeAr") : t("badgeFr")}</span>
       <span class="badge style">${esc(styleLabel(e.style_image))}</span>
-      <span>${esc(dateCourte(e.date))}</span></span>
+      <span>${esc(dateCourte(e.date))}</span></span></span>
     </button>`).join("") : `<p class="muted">${esc(t("aucunArticle"))}</p>`;
   $$("#accueil-articles .accueil-article").forEach((b) => b.addEventListener("click", () => {
     frame("frame-mission");
@@ -1253,6 +1266,11 @@ for (const [selectId, searchId] of [["#style-image", "#style-search"], ["#reg-st
     remplirStyles();
   });
 }
+$("#reg-cles-btn")?.addEventListener("click", () => frame("frame-cles"));
+function majRegCles() {
+  const el = $("#reg-cles-etat");
+  if (el) el.textContent = t(state.clesArmees ? "regClesOk" : "regClesKo");
+}
 $("#reg-prenom-btn").addEventListener("click", async () => {
   const prenom = $("#reg-prenom").value.trim();
   if (!prenom) return;
@@ -1281,8 +1299,8 @@ $("#voix").textContent = t(state.voixActive ? "voixOn" : "voixOff");
 appliquerFormat();
 chargerStyles();
 
-let themeInitial = "nuit";
-try { themeInitial = localStorage.getItem("dz-theme") || "nuit"; } catch (_) {}
+let themeInitial = "lumiere";
+try { themeInitial = localStorage.getItem("dz-theme-v2") || "lumiere"; } catch (_) {}
 appliquerTheme(themeInitial);
 appliquerLangue(langue);
 rafraichirStats();
@@ -1297,8 +1315,36 @@ document.addEventListener("click", (event) => {
   viderFileTTS();
 });
 
-Promise.all([fetch("/api/flotte").then((response) => response.json()), fetch("/api/profil").then((response) => response.json())])
-  .then(([flotte, profil]) => {
+// Démarrage robuste : le navigateur s'ouvre parfois avant que le serveur
+// réponde — on réessaie, et un échec réseau ne renvoie JAMAIS aux clés
+// quand un prénom est déjà mémorisé.
+async function demarrage(essais = 25) {
+  for (let i = 0; i < essais; i++) {
+    try {
+      const [flotte, profil] = await Promise.all([
+        fetch("/api/flotte").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+        fetch("/api/profil").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+      ]);
+      return [flotte, profil];
+    } catch (_) {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  }
+  return null;
+}
+demarrage()
+  .then((resultat) => {
+    if (!resultat) {
+      let prenomLocal = "";
+      try { prenomLocal = localStorage.getItem("dz-prenom") || ""; } catch (_) {}
+      state.prenomSauve = prenomLocal; state.prenom = prenomLocal;
+      $("#prenom-affiche").textContent = state.prenom || "ami";
+      mode("SERVEUR LOCAL");
+      frame(state.prenom ? "frame-accueil" : "frame-prenom");
+      if (state.prenom) { rendreAccueil(); }
+      return;
+    }
+    const [flotte, profil] = resultat;
     let prenomLocal = "";
     try { prenomLocal = localStorage.getItem("dz-prenom") || ""; } catch (_) {}
     state.prenomSauve = profil.prenom || prenomLocal;
@@ -1307,6 +1353,8 @@ Promise.all([fetch("/api/flotte").then((response) => response.json()), fetch("/a
     $("#prenom").placeholder = "Ex. : Amine";
     $("#prenom-affiche").textContent = state.prenom || "ami";
     if (flotte.armee) {
+      state.clesArmees = true;
+      try { localStorage.setItem("dz-cles-armees", "1"); } catch (_) {}
       afficherFlotte(flotte.cles);
       if (state.prenom) {
         // Prénom déjà mémorisé : on ne le redemande pas à chaque lancement.
@@ -1321,6 +1369,75 @@ Promise.all([fetch("/api/flotte").then((response) => response.json()), fetch("/a
       mode("CLÉS REQUISES");
       frame("frame-cles");
     }
-  })
-  .catch(() => { mode("SERVEUR LOCAL"); frame("frame-cles"); });
+  });
 rafraichirHistorique();
+
+// ————— طبقة الحركة: ripple، عدّادات، دخول متدرّج، ميلان البطاقات —————
+(function coucheMotion() {
+  const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.addEventListener("pointerdown", (event) => {
+    const bouton = event.target.closest("button");
+    if (!bouton || reduit) return;
+    const r = bouton.getBoundingClientRect();
+    const d = Math.max(r.width, r.height) * 2.2;
+    const onde = document.createElement("span");
+    onde.className = "ripple";
+    onde.style.width = onde.style.height = d + "px";
+    onde.style.left = (event.clientX - r.left) + "px";
+    onde.style.top = (event.clientY - r.top) + "px";
+    bouton.appendChild(onde);
+    setTimeout(() => onde.remove(), 600);
+  });
+  function compter(element) {
+    const cible = parseFloat(element.dataset.compteur);
+    if (!Number.isFinite(cible) || reduit) { element.textContent = element.dataset.compteur; return; }
+    const debut = performance.now(), duree = 900;
+    (function pas(maintenant) {
+      const p = Math.min(1, (maintenant - debut) / duree);
+      const doux = 1 - Math.pow(1 - p, 3);
+      element.textContent = Math.round(cible * doux);
+      if (p < 1) requestAnimationFrame(pas);
+    })(debut);
+  }
+  function inclinaison(element) {
+    if (reduit || element.dataset.tilt) return;
+    element.dataset.tilt = "1";
+    element.addEventListener("pointermove", (event) => {
+      const r = element.getBoundingClientRect();
+      const x = (event.clientX - r.left) / r.width - .5;
+      const y = (event.clientY - r.top) / r.height - .5;
+      element.style.transform = `perspective(700px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg) translateY(-3px)`;
+    });
+    element.addEventListener("pointerleave", () => { element.style.transform = ""; });
+  }
+  window.__animerEcran = (id) => {
+    const ecran = document.getElementById(id);
+    if (!ecran) return;
+    const blocs = ecran.querySelectorAll(
+      ".accueil-tete, .stat-card, .accueil-card, .question-heading, .question-card, " +
+      ".analyse-card, .mission-top, .article-card, .mission-side, .form-card, .welcome, " +
+      ".section-heading, .kb-toolbar, .dialogue-card");
+    blocs.forEach((bloc, i) => {
+      bloc.classList.add("reveal");
+      bloc.classList.remove("visible");
+      setTimeout(() => bloc.classList.add("visible"), reduit ? 0 : 60 + i * 85);
+    });
+    ecran.querySelectorAll("[data-compteur]").forEach(compter);
+    ecran.querySelectorAll(".stat-card, .accueil-article").forEach(inclinaison);
+  };
+  // البطاقات اللي تتولّد بعد التحميل (أرشيف/معرفة/وسائط) تدخل متدرّجة ثاني
+  new MutationObserver((mutations) => {
+    for (const m of mutations) for (const noeud of m.addedNodes) {
+      if (!(noeud instanceof HTMLElement)) continue;
+      const cibles = noeud.matches?.(".histo, .kb-card, .media-card, .accueil-article, .stat-card")
+        ? [noeud] : [...(noeud.querySelectorAll?.(".histo, .kb-card, .media-card, .accueil-article, .stat-card") || [])];
+      cibles.forEach((c, i) => {
+        if (c.classList.contains("reveal")) return;
+        c.classList.add("reveal");
+        setTimeout(() => c.classList.add("visible"), reduit ? 0 : 40 + i * 60);
+        if (c.matches(".stat-card, .accueil-article")) inclinaison(c);
+        c.querySelectorAll?.("[data-compteur]").forEach(compter);
+      });
+    }
+  }).observe(document.getElementById("app"), { childList: true, subtree: true });
+})();

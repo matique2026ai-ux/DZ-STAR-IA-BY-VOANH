@@ -1,11 +1,23 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="nuit">
+<html lang="fr" data-theme="lumiere">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DZ-STAR-IA — Vive l’Algérie</title>
-<link rel="stylesheet" href="/hud.css">
-<script src="/vendor/chart.umd.min.js"></script>
+<script src="/vendor/tailwind.js?v=20261219"></script>
+<script>
+/* Tailwind محلي (vendor/tailwind.js) — يخدم بلا إنترنت؛ hud.css هو الاحتياط الكامل */
+tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
+  colors: { ivoire:'#faf5ea', carte:'#fffdf7', encre:'#16233d', emeraude:'#0b5d46',
+            emeraudevif:'#0e7c5b', or:'#c9972b', orvif:'#e3b341', terre:'#b3402a' },
+  fontFamily: { sans:['"Segoe UI"','"Noto Kufi Arabic"','Arial','sans-serif'] },
+  boxShadow: { doux:'0 6px 22px rgba(22,35,61,.08)', carte:'0 18px 45px rgba(22,35,61,.10)',
+               bouton:'0 10px 24px rgba(11,93,70,.32)' },
+  borderRadius: { carte:'20px' }
+} } };
+</script>
+<link rel="stylesheet" href="/hud.css?v=20261219">
+<script src="/vendor/chart.umd.min.js?v=20261219"></script>
 </head>
 <body>
 <div class="fond-motif" aria-hidden="true"></div>
@@ -32,10 +44,10 @@
 <main id="app">
   <div id="chargement" class="chargement"><i class="red-dot large"></i><span>Vive l’Algérie !</span></div>
   <section id="frame-accueil" class="frame" aria-labelledby="titre-accueil">
-    <div class="accueil-tete">
+    <div class="accueil-tete shadow-carte">
       <h1 id="titre-accueil">مرحبا</h1>
       <p class="lead" id="accueil-sous"></p>
-      <button id="accueil-nouveau" class="primary big" type="button" data-i18n="accueilNouveau">✍️ سؤال جديد — اصنع مقال وفيديو</button>
+      <button id="accueil-nouveau" class="primary big shadow-bouton hover:-translate-y-0.5 active:scale-[.98] transition-transform" type="button" data-i18n="accueilNouveau">✍️ سؤال جديد — اصنع مقال وفيديو</button>
     </div>
     <div class="stats-grid" id="accueil-stats"></div>
     <div class="accueil-grid">
@@ -78,6 +90,9 @@
         <button type="button" data-v="on" data-i18n="voixOnCourt">شغّال</button>
         <button type="button" data-v="off" data-i18n="voixOffCourt">ساكت</button>
       </div>
+      <label data-i18n="regCles">مفاتيح Agnes</label>
+      <div class="reg-ligne"><p class="form-note" id="reg-cles-etat" style="flex:1;margin:0"></p>
+      <button id="reg-cles-btn" class="secondary" type="button" data-i18n="regClesBtn">بدّل المفاتيح</button></div>
       <p class="form-note" id="reg-etat" aria-live="polite"></p>
     </div>
   </section>
@@ -133,7 +148,7 @@
   </section>
 
   <section id="frame-question" class="frame" aria-labelledby="titre-question">
-    <div class="question-heading">
+    <div class="question-heading max-w-3xl mx-auto">
       <p class="eyebrow">FRAME 4 · TON PROJET</p>
       <h1 id="titre-question">Quelle est votre question, <span id="prenom-affiche">ami</span> ?</h1>
       <p class="lead">Dis-nous si tu es <strong>tordu</strong> ou <strong>fier algérien</strong>.</p>
@@ -169,7 +184,7 @@
   </section>
 
   <section id="frame-mission" class="frame" aria-labelledby="titre-mission">
-    <div class="mission-top">
+    <div class="mission-top max-w-none">
       <div><p class="eyebrow">ATELIER DZ-STAR-IA</p><h1 id="titre-mission">Ton article prend vie.</h1></div>
       <button id="nouvelle-question" class="secondary" type="button" data-i18n="navQuestion">＋ سؤال جديد</button>
       <div id="mission-status" class="status"><i class="red-dot"></i><span>EN COURS</span></div>
@@ -276,6 +291,6 @@
     <p id="p-export-etat" class="form-note" aria-live="polite"></p>
   </div>
 </div>
-<script src="/hud.js"></script>
+<script src="/hud.js?v=20261219"></script>
 </body>
 </html>
