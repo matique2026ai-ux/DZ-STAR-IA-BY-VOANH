@@ -4,15 +4,19 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import shutil
+from urllib.parse import quote
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse,
-                               StreamingResponse)
+                               Response, StreamingResponse)
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import agents, fleet, leecher, maitre, medias, memoire, rendu, scenes
+from . import (agents, fleet, leecher, maitre, medias, memoire, pdf, rendu,
+               scenes, styles)
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 app = FastAPI(title="DZ-STAR-IA")
@@ -55,6 +59,8 @@ MAITRE = maitre.Maitre(BUS)
 class DemandeMission(BaseModel):
     question: str
     prenom: str = ""
+    langue: str = "auto"   # auto = langue de la question ; ar/fr = choix explicite
+    style: str = ""        # style d'images (voir server/styles.py)
 
 
 class DemandeProfil(BaseModel):
@@ -89,6 +95,8 @@ class DemandeExport(BaseModel):
 
 class DemandeReecriture(BaseModel):
     consignes: str
+    langue: str = "auto"
+    style: str = ""
 
 
 @app.on_event("startup")
@@ -142,6 +150,33 @@ async def events() -> StreamingResponse:
 @app.get("/api/journal")
 async def journal() -> JSONResponse:
     return JSONResponse(BUS.journal[-200:])
+
+
+@app.get("/api/sante")
+async def sante() -> JSONResponse:
+    entrees = maitre.charger_archive()
+    videos = sum(len(e.get("exports") or []) for e in entrees)
+    dernier = None
+    for e in sorted(entrees, key=lambda x: x.get("id", 0), reverse=True):
+        if e.get("exports"):
+            dernier = {"mission": e["id"], "titre": e.get("titre", ""),
+                       **e["exports"][-1]}
+            break
+    return JSONResponse({
+        "serveur": True,
+        "ffmpeg": bool(rendu.trouver_ffmpeg()),
+        "cles": len(fleet.FLOTTE.cles),
+        "articles": len(entrees),
+        "videos": videos,
+        "dernier_video": dernier,
+        "dossier_videos": str(fleet.MEDIA),
+    })
+
+
+@app.get("/api/styles")
+async def liste_styles() -> JSONResponse:
+    return JSONResponse({"styles": styles.catalogue(),
+                         "defaut": styles.STYLE_DEFAUT})
 
 
 @app.get("/api/flotte")
@@ -275,7 +310,10 @@ async def historique() -> JSONResponse:
     entrees = maitre.charger_archive()
     return JSONResponse([{"id": e["id"], "question": e["question"],
                           "date": e.get("date"), "statut": e.get("statut"),
-                          "titre": e.get("titre", "")}
+                          "titre": e.get("titre", ""),
+                          "langue": e.get("langue") or agents.detecter_langue(e.get("question", "")),
+                          "style_image": styles.normaliser(e.get("style_image", "")),
+                          "exports": e.get("exports") or []}
                          for e in sorted(entrees,
                                          key=lambda x: x["id"],
                                          reverse=True)])
@@ -310,21 +348,24 @@ async def historique_supprimer(mid: int) -> JSONResponse:
         return JSONResponse({"erreur": "mission inconnue"}, status_code=404)
     maitre.sauver_archive(reste)
     MISSIONS.pop(mid, None)
+    # Supprime uniquement le dossier média de CETTE mission.
+    dossier = (fleet.MEDIA / f"mission_{mid}").resolve()
+    if dossier.parent == fleet.MEDIA.resolve() and dossier.exists():
+        shutil.rmtree(dossier, ignore_errors=True)
     return JSONResponse({"ok": True, "restantes": len(reste)})
 
 
 @app.post("/api/historique/{mid}/relancer")
 async def historique_relancer(mid: int) -> JSONResponse:
-    question = ""
-    prenom = ""
-    for e in maitre.charger_archive():
-        if e.get("id") == mid:
-            question = e.get("question", "")
-            prenom = e.get("prenom", "")
+    entree = next((e for e in maitre.charger_archive() if e.get("id") == mid), {})
+    question = entree.get("question", "")
     if not question.strip():
         return JSONResponse({"erreur": "mission inconnue ou question vide"},
                             status_code=404)
-    return await creer_mission(DemandeMission(question=question, prenom=prenom))
+    return await creer_mission(DemandeMission(
+        question=question, prenom=entree.get("prenom", ""),
+        langue=entree.get("langue") or "auto",
+        style=entree.get("style_image", "")))
 
 
 # ————— missions —————
@@ -336,7 +377,8 @@ async def decor(type_: str, palette: str) -> HTMLResponse:
 
 
 async def _lancer_mission(question: str, consignes: str = "",
-                          ancien_article: str = "", prenom: str = "") -> JSONResponse:
+                          ancien_article: str = "", prenom: str = "",
+                          langue: str = "auto", style: str = "") -> JSONResponse:
     global _COMPTEUR
     if not question.strip():
         return JSONResponse({"erreur": "question vide"}, status_code=400)
@@ -350,14 +392,17 @@ async def _lancer_mission(question: str, consignes: str = "",
                                    for e in maitre.charger_archive()]) + 1
     mid = _COMPTEUR
     mission = maitre.Mission(mid, question.strip(), consignes, ancien_article,
-                             prenom)
+                             prenom, langue=langue, style_image=style)
     MISSIONS[mid] = mission
     await BUS.publier({"type": "mission", "mission": mid,
-                       "question": mission.question,
+                       "question": mission.question, "langue": mission.langue,
+                       "style_image": mission.style_image,
                        "contrat": mission.contrat,
                        "reecriture": bool(mission.memoire)})
     TACHES[mid] = asyncio.create_task(MAITRE.lancer(mission))
     return JSONResponse({"mission": mid, "contrat": mission.contrat,
+                         "langue": mission.langue,
+                         "style_image": mission.style_image,
                          "reecriture": bool(mission.memoire)})
 
 
@@ -368,7 +413,7 @@ async def creer_mission(d: DemandeMission) -> JSONResponse:
             memoire.enregistrer_prenom(d.prenom)
         except ValueError as exc:
             return JSONResponse({"erreur": str(exc)}, status_code=400)
-    return await _lancer_mission(d.question, prenom=d.prenom)
+    return await _lancer_mission(d.question, prenom=d.prenom, langue=d.langue, style=d.style)
 
 
 @app.post("/api/mission/{mid}/reecrire")
@@ -380,20 +425,28 @@ async def reecrire_mission(mid: int, d: DemandeReecriture) -> JSONResponse:
         return JSONResponse({"erreur": "consignes vides : dis ce que tu "
                              "veux changer dans la réécriture"},
                             status_code=400)
-    question, ancien, prenom = "", "", ""
+    question, ancien, prenom, langue, style = "", "", "", "auto", ""
     mission = MISSIONS.get(mid)
     if mission:
         question, ancien, prenom = mission.question, mission.article, mission.prenom
+        langue, style = mission.langue, mission.style_image
     else:
         for e in maitre.charger_archive():
             if e.get("id") == mid:
                 question = e.get("question", "")
                 ancien = e.get("article", "")
                 prenom = e.get("prenom", "")
+                langue = e.get("langue") or "auto"
+                style = e.get("style_image", "")
                 break
     if not question:
         return JSONResponse({"erreur": "mission inconnue"}, status_code=404)
-    return await _lancer_mission(question, consignes, ancien, prenom)
+    if d.langue in ("ar", "fr"):
+        langue = d.langue
+    if d.style:
+        style = d.style
+    return await _lancer_mission(question, consignes, ancien, prenom,
+                                 langue=langue, style=style)
 
 
 # ————— export MP4 du film —————
@@ -410,8 +463,8 @@ def _manifest_exportable(mid: int) -> list[dict]:
 @app.post("/api/mission/{mid}/export")
 async def exporter_film(mid: int, d: DemandeExport) -> JSONResponse:
     if d.format not in rendu.FORMATS:
-        return JSONResponse({"erreur": "format inconnu (portrait ou "
-                             "paysage)"}, status_code=400)
+        return JSONResponse({"erreur": "format inconnu (portrait, paysage "
+                             "ou carre)"}, status_code=400)
     manifest = _manifest_exportable(mid)
     if not manifest:
         return JSONResponse({"erreur": "aucune mission livrée à exporter"},
@@ -421,13 +474,23 @@ async def exporter_film(mid: int, d: DemandeExport) -> JSONResponse:
                              "STARSHIP.bat, il l'installe automatiquement"},
                             status_code=503)
 
+    titre = _titre_mission(mid)
+
     async def travail() -> None:
         try:
             film = await rendu.exporter(manifest, mid, d.format, BUS.publier)
+            nom = rendu.nom_film(titre, d.format)
+            _enregistrer_export(mid, d.format, nom)
             await BUS.publier({"type": "export", "mission": mid,
                                "format": d.format, "statut": "pret",
+                               "nom": nom,
+                               "dossier": str(film.parent),
                                "film": f"/api/mission/{mid}/film"
                                        f"?format={d.format}"})
+        except asyncio.CancelledError:
+            await BUS.publier({"type": "export", "mission": mid,
+                               "format": d.format, "statut": "annule"})
+            raise
         except Exception as exc:  # noqa: BLE001 — l'échec ne crashe pas le HUD
             await BUS.publier({"type": "export", "mission": mid,
                                "format": d.format, "statut": "echec",
@@ -438,6 +501,43 @@ async def exporter_film(mid: int, d: DemandeExport) -> JSONResponse:
                          "scenes": len(manifest)})
 
 
+def _titre_mission(mid: int) -> str:
+    mission = MISSIONS.get(mid)
+    if mission and mission.article:
+        return mission.article.split("\n")[0].lstrip("# ").strip()
+    for e in maitre.charger_archive():
+        if e.get("id") == mid:
+            return e.get("titre") or e.get("question", "")
+    return ""
+
+
+def _enregistrer_export(mid: int, format_: str, nom: str) -> None:
+    """Trace l'export dans l'archive (compteur vidéos, dernier vidéo)."""
+    trace = {"format": format_, "nom": nom,
+             "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+             "film": f"/api/mission/{mid}/film?format={format_}"}
+    mission = MISSIONS.get(mid)
+    if mission is not None:
+        mission.exports = [x for x in mission.exports
+                           if x.get("format") != format_] + [trace]
+    entrees = maitre.charger_archive()
+    for e in entrees:
+        if e.get("id") == mid:
+            e["exports"] = [x for x in (e.get("exports") or [])
+                            if x.get("format") != format_] + [trace]
+            maitre.sauver_archive(entrees)
+            return
+
+
+@app.delete("/api/mission/{mid}/export")
+async def annuler_export(mid: int, format: str = "portrait") -> JSONResponse:
+    tache = TACHES.get(("export", mid, format))
+    if tache and not tache.done():
+        tache.cancel()
+        return JSONResponse({"ok": True, "annule": True})
+    return JSONResponse({"ok": True, "annule": False})
+
+
 @app.get("/api/mission/{mid}/film")
 async def film(mid: int, format: str = "portrait") -> FileResponse:
     chemin = fleet.MEDIA / f"mission_{mid}" / f"film_{format}.mp4"
@@ -445,13 +545,47 @@ async def film(mid: int, format: str = "portrait") -> FileResponse:
         return JSONResponse({"erreur": "film non rendu : lance l'export "
                              "d'abord"}, status_code=404)
     return FileResponse(chemin, media_type="video/mp4",
-                        filename=f"starship_{mid}_{format}.mp4")
+                        filename=rendu.nom_film(_titre_mission(mid), format))
+
+
+@app.get("/api/mission/{mid}/pdf")
+async def article_pdf(mid: int) -> Response:
+    """L'article en PDF téléchargeable (mission en cours ou archivée)."""
+    mission = MISSIONS.get(mid)
+    if mission and mission.article:
+        entree = {
+            "id": mission.id, "question": mission.question,
+            "date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "titre": _titre_mission(mid), "article": mission.article,
+            "images": mission.images, "charts": mission.charts,
+            "langue": mission.langue,
+            "sources": [{"titre": d.get("titre", ""), "url": d.get("url", "")}
+                        for d in mission.docs[:20] if d.get("url")],
+        }
+    else:
+        entree = next((e for e in maitre.charger_archive()
+                       if e.get("id") == mid), None)
+    if not entree or not (entree.get("article") or "").strip():
+        return JSONResponse({"erreur": "article introuvable dans l'archive"},
+                            status_code=404)
+    try:
+        contenu = await asyncio.to_thread(pdf.generer_pdf, entree)
+    except Exception as exc:  # noqa: BLE001 — message clair, jamais silencieux
+        return JSONResponse({"erreur": f"PDF impossible : {str(exc)[:200]}"},
+                            status_code=503)
+    nom = pdf.nom_pdf(entree.get("titre") or _titre_mission(mid))
+    return Response(
+        contenu, media_type="application/pdf",
+        headers={"Content-Disposition":
+                 f"attachment; filename=\"article-{mid}.pdf\"; "
+                 f"filename*=UTF-8''{quote(nom)}"})
 
 
 def _etat(mission: maitre.Mission) -> dict:
     return {
         "id": mission.id, "question": mission.question,
-        "prenom": mission.prenom,
+        "prenom": mission.prenom, "langue": mission.langue,
+        "style_image": mission.style_image, "exports": mission.exports,
         "statut": mission.statut, "phase": mission.phase,
         "contrat": mission.contrat, "plan": mission.plan,
         "images": mission.images, "manifest": mission.manifest,

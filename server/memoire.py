@@ -19,7 +19,7 @@ VALEURS = [
     "contre_l_islamophobie",
     "solidarité",
     "savoir",
-    "culture_algerienne",
+    "culture",
 ]
 
 
@@ -32,8 +32,8 @@ def nettoyer_prenom(prenom: str) -> str:
     nettoye = re.sub(r"\s+", " ", nettoye).strip()
     if len(nettoye) > 40:
         nettoye = nettoye[:40].rstrip()
-    if nettoye and not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ' -]+", nettoye):
-        raise ValueError("Le prénom doit contenir uniquement des lettres, espaces, apostrophes ou tirets.")
+    if nettoye and not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ\u0600-\u06FF' -]+", nettoye):
+        raise ValueError("الاسم لازم يكون حروف برك / Le prénom : lettres uniquement.")
     return nettoye
 
 

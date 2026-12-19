@@ -18,6 +18,12 @@ const state = {
   analyseTimer: null,
   analyseSequence: 0,
   archiveCount: 0,
+  archive: [],
+  articleLangue: "auto",
+  styleImage: "illustration",
+  styles: [],
+  exportEnCours: null,
+  sante: null,
 };
 const decors = new Map();
 let voixH = null;
@@ -38,8 +44,12 @@ const I18N = {
     allerQuestion: "روح للسؤال", questionLabel: "اكتب سؤالك ولا مشروعك هنا",
     goBtn: "اصنع مقالي الجزائري", animer: "▶ شغّل الأنيماسيون",
     exportBtn: "⬇ صدّر MP4", pExport: "🎬 صدّر MP4",
+    pdfBtn: "⬇ حمّل PDF", pdfCourt: "PDF",
+    pdfPrep: "راني نجهّز في PDF تاع المقال…",
+    pdfReady: "✅ PDF واجد، راهو يتحمّل.",
+    pdfFailed: (e) => `تحميل PDF فشل: ${e}`,
     formatPortrait: "📱 عمودي للهاتف 9:16", formatPaysage: "🖥 أفقي للشاشة 16:9",
-    archiveHelp: "اضغط 📖 قدام أي مقال باش يرجع يظهر هنا، تقراه وتشغّل الأنيماسيون وتصدّرو MP4.",
+    archiveHelp: "اضغط 📖 قدام أي مقال باش يرجع يظهر هنا، تقراه وتشغّل الأنيماسيون وتصدّرو MP4 ولا تحمّلو PDF.",
     archiveEmpty: "ما كان حتى مقال محفوظ بعد.",
     exportNoArticle: "ما نقدرش نصدّر: ما كان حتى مقال مفتوح. افتح مقال من «مقالاتي» لفوق وعاود.",
     exportNoScene: "ما نقدرش نصدّر: هاد المقال ما عندوش أنيماسيون. عاود شغّلو من «مقالاتي».",
@@ -56,6 +66,38 @@ const I18N = {
     analyseF: "الصوت النسائي · سؤال موازٍ", analysePrenom: "الصوت النسائي · الاسم",
     analyseMethode: "الصوت الرجالي · الطريقة", analyseSecours: "راني نقرا سؤالك ونحضّر لك الأسئلة.",
     vive: (n) => n ? `${n}، تحيا الجزائر!` : "تحيا الجزائر!",
+    navReglages: "⚙️ الإعدادات", accueilNouveau: "✍️ سؤال جديد — اصنع مقال وفيديو",
+    accueilDerniers: "📚 آخر المقالات", accueilEtat: "🩺 حالة البرنامج",
+    accueilBonjour: (n) => n ? `مرحبا ${n} 👋` : "مرحبا 👋",
+    accueilSous: "واش تحب تصنع اليوم؟ سؤال واحد، مقال كامل، أنيماسيون وفيديو MP4.",
+    statArticles: "مقال محفوظ", statVideos: "فيديو مصنوع", statCles: "مفتاح Agnes",
+    santeServeur: "الخادم المحلي", santeFfmpeg: "صنع الفيديو (ffmpeg)", santeCles: "المفاتيح",
+    santeOk: "✅ يخدم", santeKo: "❌ ما يخدمش — عاود شغّل STARSHIP",
+    santeClesOk: (n) => `✅ ${n} مفتاح محفوظ`, santeClesKo: "❌ ما كان حتى مفتاح",
+    dernierVideo: "🎬 آخر فيديو", telecharger: "حمّلو",
+    aucunArticle: "ما كان حتى مقال بعد. اضغط «سؤال جديد» واصنع أول مقال.",
+    articleLangueLabel: "لغة المقال:", langueAuto: "حسب السؤال",
+    styleLabel: "ستايل الصور:", styleSearch: "ابحث على ستايل… (أنمي، سينمائي، مائي…)",
+    archiveSearch: "ابحث في مقالاتك…",
+    formatCarre: "⬛ مربع 1:1", exportCancel: "✖ أوقف صنع الفيديو",
+    exportCancelled: "توقف صنع الفيديو.",
+    exportProgressPct: (f, t, pct) => `راني نصنع في الفيديو MP4: المشهد ${f} من ${t} (${pct}٪)…`,
+    exportFolder: (d) => `الملف محفوظ ثاني في: ${d}`,
+    regNom: "اسمك", regSave: "احفظ", regLangue: "لغة الواجهة والصوتين",
+    regArticleLangue: "لغة المقال الافتراضية", regStyle: "ستايل الصور الافتراضي",
+    regFormat: "شكل الفيديو الافتراضي", regVoix: "الصوتان",
+    voixOnCourt: "شغّال", voixOffCourt: "ساكت",
+    regSaved: "✅ تحفظت الإعدادات.",
+    confirmDelete: (titre) => `تمسح المقال «${titre}» نهائيًا مع صورو وفيديوهاتو؟`,
+    deleted: "🗑 تمسح المقال.", deleteFailed: "المسح فشل، عاود.",
+    ouvrir: "افتح", animerCourt: "أنيماسيون", exporterCourt: "MP4", supprimerCourt: "امسح",
+    badgeAr: "العربية", badgeFr: "Français",
+    errGenerique: "صرات غلطة، عاود من فضلك.",
+    errCles: "المفاتيح ناقصة: حط مفاتيح Agnes أولًا.",
+    errServeur: "الخادم المحلي ما جاوبش: تأكد بلي النافذة السوداء مفتوحة.",
+    errIntrouvable: "ما لقيناش هاد الشي في الأرشيف.",
+    errFfmpeg: "صانع الفيديو ناقص: عاود شغّل STARSHIP وهو يثبتو وحدو.",
+    questionVide: "اكتب سؤالك أولًا.",
     intro: (n) => [["F", `شكون هذا ${n}؟`], ["H", "يا ملاكي، راني نخدم. حنا جديين في الجزائر، ما تبدايش."], ["F", "انت ما تبداش. سقسيه واش يحب."], ["H", "صحيت خويا، واش تحب؟"]],
   },
   fr: {
@@ -69,8 +111,12 @@ const I18N = {
     allerQuestion: "ALLER À MA QUESTION", questionLabel: "Ta question ou ton projet",
     goBtn: "CRÉER MON ARTICLE ALGÉRIEN", animer: "▶ ANIMER L’ÉMISSION",
     exportBtn: "⬇ EXPORTER EN MP4", pExport: "🎬 MP4",
+    pdfBtn: "⬇ Télécharger le PDF", pdfCourt: "PDF",
+    pdfPrep: "Préparation du PDF de l’article…",
+    pdfReady: "✅ PDF prêt, téléchargement lancé.",
+    pdfFailed: (e) => `PDF échoué : ${e}`,
     formatPortrait: "📱 Portrait TikTok 9:16", formatPaysage: "🖥 Paysage 16:9",
-    archiveHelp: "Clique 📖 devant un article pour le rouvrir ici, le lire, l’animer et l’exporter en MP4.",
+    archiveHelp: "Clique 📖 devant un article pour le rouvrir ici, le lire, l’animer, l’exporter en MP4 ou le télécharger en PDF.",
     archiveEmpty: "Aucune mission archivée.",
     exportNoArticle: "Export impossible : aucun article livré n’est ouvert. Ouvre un article depuis l’Archive, puis réessaie.",
     exportNoScene: "Export impossible : cet article n’a pas d’animation (aucune scène). Relance la mission depuis l’Archive.",
@@ -87,6 +133,38 @@ const I18N = {
     analyseF: "IA femme · question parallèle", analysePrenom: "IA femme · prénom",
     analyseMethode: "IA homme · méthode", analyseSecours: "Je lis ta question et je prépare les questions.",
     vive: (n) => n ? `${n}, vive l’Algérie !` : "Vive l’Algérie !",
+    navReglages: "⚙️ Réglages", accueilNouveau: "✍️ Nouvelle question — article + vidéo",
+    accueilDerniers: "📚 Derniers articles", accueilEtat: "🩺 État du programme",
+    accueilBonjour: (n) => n ? `Bonjour ${n} 👋` : "Bonjour 👋",
+    accueilSous: "Que veux-tu créer aujourd’hui ? Une question, un article complet, une animation et un MP4.",
+    statArticles: "articles archivés", statVideos: "vidéos rendues", statCles: "clés Agnes",
+    santeServeur: "Serveur local", santeFfmpeg: "Rendu vidéo (ffmpeg)", santeCles: "Clés",
+    santeOk: "✅ fonctionne", santeKo: "❌ en panne — relance STARSHIP",
+    santeClesOk: (n) => `✅ ${n} clé(s) enregistrée(s)`, santeClesKo: "❌ aucune clé",
+    dernierVideo: "🎬 Dernière vidéo", telecharger: "Télécharger",
+    aucunArticle: "Aucun article pour le moment. Clique « Nouvelle question ».",
+    articleLangueLabel: "Langue de l’article :", langueAuto: "Selon la question",
+    styleLabel: "Style des images :", styleSearch: "Chercher un style… (anime, cinéma, aquarelle…)",
+    archiveSearch: "Chercher dans tes articles…",
+    formatCarre: "⬛ Carré 1:1", exportCancel: "✖ Arrêter le rendu",
+    exportCancelled: "Rendu vidéo arrêté.",
+    exportProgressPct: (f, t, pct) => `Rendu MP4 : scène ${f}/${t} (${pct} %)…`,
+    exportFolder: (d) => `Fichier aussi enregistré dans : ${d}`,
+    regNom: "Ton prénom", regSave: "Enregistrer", regLangue: "Langue interface et voix",
+    regArticleLangue: "Langue d’article par défaut", regStyle: "Style d’images par défaut",
+    regFormat: "Format vidéo par défaut", regVoix: "Les deux voix",
+    voixOnCourt: "Activées", voixOffCourt: "Coupées",
+    regSaved: "✅ Réglages enregistrés.",
+    confirmDelete: (titre) => `Supprimer définitivement « ${titre} » avec ses images et vidéos ?`,
+    deleted: "🗑 Article supprimé.", deleteFailed: "Suppression échouée, réessaie.",
+    ouvrir: "Ouvrir", animerCourt: "Animer", exporterCourt: "MP4", supprimerCourt: "Supprimer",
+    badgeAr: "العربية", badgeFr: "Français",
+    errGenerique: "Une erreur est arrivée, réessaie s’il te plaît.",
+    errCles: "Clés manquantes : ajoute d’abord tes clés Agnes.",
+    errServeur: "Le serveur local ne répond pas : vérifie que la fenêtre noire est ouverte.",
+    errIntrouvable: "Introuvable dans l’archive.",
+    errFfmpeg: "Rendu vidéo absent : relance STARSHIP, il l’installe tout seul.",
+    questionVide: "Écris d’abord ta question.",
     intro: (n) => [["F", `C’est qui, ce ${n} ?`], ["H", "Mon ange, je travaille. On est sérieux en Algérie, ne commence pas."], ["F", "Toi, ne commence pas. Demande-lui ce qu’il veut."], ["H", "Ok frère, tu veux quoi ?"]],
   },
 };
@@ -106,6 +184,8 @@ function appliquerLangue(nouvelle) {
   document.documentElement.lang = langue;
   document.documentElement.dir = langue === "ar" ? "rtl" : "ltr";
   $$("[data-i18n]").forEach((element) => { element.textContent = t(element.dataset.i18n); });
+  $$("[data-i18n-ph]").forEach((element) => { element.placeholder = t(element.dataset.i18nPh); });
+  remplirStyles(); majSegmented();
   // Les deux langues visibles, l'active marquée ✓ (le seul nom de l'autre
   // langue prêtait à confusion).
   $("#nav-lang").textContent = langue === "ar" ? "العربية ✓ | Français" : "العربية | Français ✓";
@@ -116,6 +196,25 @@ function appliquerLangue(nouvelle) {
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[char]));
+}
+
+function messageErreur(data, statut) {
+  const brut = String(data?.erreur || "");
+  if (/clé|sk-/i.test(brut) || statut === 503 && /clé/i.test(brut)) return t("errCles");
+  if (/ffmpeg/i.test(brut)) return t("errFfmpeg");
+  if (/inconnue|introuvable/i.test(brut) || statut === 404) return t("errIntrouvable");
+  if (langue === "ar" && !/[\u0600-\u06FF]/.test(brut)) return t("errGenerique");
+  return brut || t("errGenerique");
+}
+function toast(texte, classe = "") {
+  const boite = $("#toasts");
+  if (!boite) return;
+  const element = document.createElement("div");
+  element.className = `toast ${classe}`;
+  element.textContent = texte;
+  boite.appendChild(element);
+  setTimeout(() => element.classList.add("visible"), 20);
+  setTimeout(() => { element.classList.remove("visible"); setTimeout(() => element.remove(), 400); }, 4200);
 }
 
 function delai(ms) {
@@ -166,6 +265,12 @@ function traduireVoix(texte, secours) {
   // l'arabe est choisi. On dit une phrase arabe de secours à la place ;
   // le texte d'origine reste visible dans le flux/les cartes.
   if (!/[\u0600-\u06FF]/.test(texte) && /[A-Za-zÀ-ÿ]{3,}/.test(texte)) {
+    return secours || "راني نخدم على مقالك، استنى شوية.";
+  }
+  // Mélange avec de longues phrases latines (anglais du modèle) : idem.
+  const motsLatins = (String(texte).match(/[A-Za-zÀ-ÿ]{3,}/g) || []).length;
+  const motsArabes = (String(texte).match(/[\u0600-\u06FF]{2,}/g) || []).length;
+  if (motsLatins > 4 && motsLatins > motsArabes) {
     return secours || "راني نخدم على مقالك، استنى شوية.";
   }
   return texte;
@@ -360,6 +465,9 @@ function pousserChart(chart) {
 }
 
 function afficherArticle(mission) {
+  const langueArticle = mission.langue || (/[\u0600-\u06FF]/.test(mission.article || "") ? "ar" : "fr");
+  $("#livrable").dir = langueArticle === "ar" ? "rtl" : "ltr";
+  $("#livrable").lang = langueArticle;
   $("#livrable").innerHTML = rendreMarkdown(mission.article || "");
   $("#charts").innerHTML = "";
   (mission.charts || []).forEach(pousserChart);
@@ -378,25 +486,51 @@ function afficherArticle(mission) {
   $("#mission-status span").textContent = "LIVRÉ";
 }
 
+function dateCourte(iso) {
+  if (!iso) return "";
+  try { return new Date(iso).toLocaleDateString(langue === "ar" ? "ar-DZ" : "fr-FR"); }
+  catch (_) { return String(iso).slice(0, 10); }
+}
+function styleLabel(cle) {
+  const st = state.styles.find((x) => x.cle === cle);
+  return st ? (langue === "ar" ? st.ar : st.fr) : cle;
+}
+function rendreHistorique() {
+  const q = ($("#archive-search")?.value || "").trim().toLowerCase();
+  const liste = state.archive.filter((e) => !q
+    || (e.titre || "").toLowerCase().includes(q)
+    || (e.question || "").toLowerCase().includes(q));
+  $("#historique").innerHTML = liste.map((entry) => `
+    <div class="histo" data-id="${entry.id}">
+      <span class="histo-q">#${entry.id} — ${esc(entry.titre || entry.question)}</span>
+      <span class="histo-meta">
+        <span class="badge">${entry.langue === "ar" ? t("badgeAr") : t("badgeFr")}</span>
+        <span class="badge style">${esc(styleLabel(entry.style_image))}</span>
+        <span>${esc(dateCourte(entry.date))}</span>
+        ${(entry.exports || []).length ? `<span>🎬 ${entry.exports.length}</span>` : ""}
+      </span>
+      <span class="histo-actions">
+        <button data-a="voir" type="button">📖 ${t("ouvrir")}</button>
+        <button data-a="animer" type="button">▶ ${t("animerCourt")}</button>
+        <button data-a="exporter" type="button">⬇ ${t("exporterCourt")}</button>
+        <button data-a="pdf" type="button">⬇ ${t("pdfCourt")}</button>
+        <button data-a="relancer" type="button" title="↻">↻</button>
+        <button data-a="supprimer" type="button">🗑 ${t("supprimerCourt")}</button>
+      </span>
+    </div>`).join("") || `<p class="muted">${esc(t("archiveEmpty"))}</p>`;
+}
 async function rafraichirHistorique() {
   try {
     const response = await fetch("/api/historique");
     const liste = await response.json();
+    state.archive = liste;
     state.archiveCount = liste.length;
     $("#archive-count").textContent = liste.length;
-    $("#historique").innerHTML = liste.map((entry) => `
-      <div class="histo" data-id="${entry.id}">
-        <span class="histo-q" title="${esc(entry.question)}">#${entry.id} — ${esc((entry.titre || entry.question).slice(0, 42))}</span>
-        <span class="histo-actions">
-          <button data-a="voir" type="button" title="Voir">📖</button>
-          <button data-a="relancer" type="button" title="Relancer">↻</button>
-          <button data-a="reecrire" type="button" title="Réécrire">♻</button>
-          <button data-a="supprimer" type="button" title="Supprimer">🗑</button>
-        </span>
-      </div>`).join("") || `<p class="muted">${esc(t("archiveEmpty"))}</p>`;
+    rendreHistorique();
+    rendreAccueil();
     return liste;
   } catch (_) {
-    $("#historique").innerHTML = '<p class="muted">Archive indisponible.</p>';
+    $("#historique").innerHTML = `<p class="muted">${esc(t("errServeur"))}</p>`;
     return [];
   }
 }
@@ -406,21 +540,24 @@ $("#historique").addEventListener("click", async (event) => {
   if (!button) return;
   const id = Number(button.closest(".histo").dataset.id);
   const action = button.dataset.a;
-  if (action === "voir") {
+  if (action === "voir" || action === "animer" || action === "exporter") {
     frame("frame-mission");
     try {
       const response = await fetch(`/api/historique/${id}`);
       const mission = await response.json();
-      if (!response.ok) throw new Error(mission.erreur || "Article introuvable dans l’archive.");
-      if (!mission.article) throw new Error("Cet article archivé n’a pas de texte livré.");
+      if (!response.ok) throw new Error(messageErreur(mission, response.status));
+      if (!mission.article) throw new Error(t("errIntrouvable"));
       afficherArticle(mission);
       log(t("articleReopened", id), "sys");
+      if (action === "animer") $("#animer").click();
+      if (action === "exporter") exporterFilm();
     } catch (error) {
       $("#livrable").innerHTML = `<p class="muted">${esc(error.message)}</p>`;
-      log(error.message, "err");
+      toast(error.message, "error");
     }
     return;
   }
+  if (action === "pdf") { telechargerPdf(id); return; }
   if (action === "relancer") {
     reinitialiserMission(); frame("frame-mission");
     await fetch(`/api/historique/${id}/relancer`, { method: "POST" });
@@ -432,14 +569,17 @@ $("#historique").addEventListener("click", async (event) => {
     return;
   }
   if (action === "supprimer") {
-    await fetch(`/api/historique/${id}`, { method: "DELETE" });
-    rafraichirHistorique();
+    const entry = state.archive.find((e) => e.id === id);
+    if (!window.confirm(t("confirmDelete", entry?.titre || entry?.question || id))) return;
+    const response = await fetch(`/api/historique/${id}`, { method: "DELETE" });
+    if (response.ok) { toast(t("deleted"), "success"); rafraichirHistorique(); }
+    else toast(t("deleteFailed"), "error");
   }
 });
 
 async function armer() {
   const texte = $("#cles").value.trim();
-  if (!texte && state.clesArmees) { frame(state.prenom ? "frame-question" : "frame-prenom"); return; }
+  if (!texte && state.clesArmees) { frame(state.prenom ? "frame-accueil" : "frame-prenom"); return; }
   if (!texte) {
     $("#cles-etat").textContent = "Colle au moins une clé commençant par sk-.";
     $("#cles-etat").className = "form-note error";
@@ -455,7 +595,7 @@ async function armer() {
     $("#cles-etat").textContent = `${data.cles} clé(s) enregistrée(s) localement. La production réelle commencera avec la mission.`;
     $("#cles-etat").className = "form-note success";
     await delai(450);
-    frame(state.prenom ? "frame-question" : "frame-prenom");
+    frame(state.prenom ? "frame-accueil" : "frame-prenom"); chargerSante();
   } catch (error) {
     $("#cles-etat").textContent = error.message;
     $("#cles-etat").className = "form-note error";
@@ -484,7 +624,7 @@ async function validerPrenom() {
     $("#prenom-affiche").textContent = state.prenom;
     $("#prenom-etat").textContent = "Prénom enregistré localement.";
     $("#prenom-etat").className = "form-note success";
-    if (!premiereFois) { frame("frame-question"); return; }
+    if (!premiereFois) { frame("frame-accueil"); rendreAccueil(); return; }
     $("#dialogue-intro").innerHTML = "";
     frame("frame-dialogue");
     await jouerIntroduction();
@@ -530,12 +670,12 @@ async function analyserBrouillon() {
     });
     const data = await response.json();
     if (sequence !== state.analyseSequence) return;
-    if (!response.ok) throw new Error(data.erreur || "Analyse indisponible");
+    if (!response.ok) throw new Error(messageErreur(data, response.status));
     $("#analyse").innerHTML = "";
-    analyseItem("h", t("analyseH"), data.question_reformulee || "Encore un peu de matière.");
-    (data.questions_femmes || []).forEach((question) => analyseItem("f", t("analyseF"), question));
-    analyseItem("f", t("analysePrenom"), data.analyse_prenom);
-    analyseItem("h", t("analyseMethode"), data.remarques_homme);
+    analyseItem("h", t("analyseH"), traduireVoix(data.question_reformulee || "", t("analyseSecours")));
+    (data.questions_femmes || []).forEach((question) => analyseItem("f", t("analyseF"), traduireVoix(question, t("analyseSecours"))));
+    analyseItem("f", t("analysePrenom"), traduireVoix(data.analyse_prenom || "", ""));
+    analyseItem("h", t("analyseMethode"), traduireVoix(data.remarques_homme || "", ""));
     if (data.question_reformulee) parler(data.question_reformulee, "H", t("analyseSecours"));
     if (data.questions_femmes?.[0]) parler(data.questions_femmes[0], "F", t("analyseSecours"));
   } catch (error) {
@@ -551,7 +691,7 @@ function questionSaisie() {
 
 async function lancer() {
   const question = $("#question").value.trim();
-  if (!question) return;
+  if (!question) { toast(t("questionVide"), "error"); return; }
   if (!state.clesArmees) { frame("frame-cles"); return; }
   if (!state.prenom) {
     frame("frame-prenom");
@@ -568,10 +708,11 @@ async function lancer() {
   try {
     const response = await fetch("/api/mission", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, prenom: state.prenom }),
+      body: JSON.stringify({ question, prenom: state.prenom,
+        langue: state.articleLangue, style: state.styleImage }),
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.erreur || "Mission refusée");
+    if (!response.ok) throw new Error(messageErreur(data, response.status));
     state.mission = data.mission;
     $("#mission-status span").textContent = "EN COURS";
   } catch (error) {
@@ -619,6 +760,9 @@ function appliquerFormat() {
   $("#p-paysage").classList.toggle("active", state.formatFilm === "paysage");
   $("#format-portrait").classList.toggle("active", state.formatFilm === "portrait");
   $("#format-paysage").classList.toggle("active", state.formatFilm === "paysage");
+  $("#format-carre")?.classList.toggle("active", state.formatFilm === "carre");
+  $("#p-carre")?.classList.toggle("active", state.formatFilm === "carre");
+  $("#stage").classList.toggle("carre", state.formatFilm === "carre");
 }
 
 async function montrerScene(index) {
@@ -637,6 +781,7 @@ async function montrerScene(index) {
     void image.offsetWidth;
     image.classList.add("kb-a");
   } else image.style.display = "none";
+  $("#scene-texte").dir = /[\u0600-\u06FF]/.test(scene.texte || "") ? "rtl" : "ltr";
   $("#scene-texte").textContent = `${scene.speaker || "IA"} — ${scene.texte || ""}`;
   $("#p-compteur").textContent = `${state.sceneIdx + 1} / ${state.manifest.length}`;
   $("#player-progression").style.width = `${(100 * state.sceneIdx) / Math.max(1, state.manifest.length - 1)}%`;
@@ -705,6 +850,8 @@ $("#p-portrait").addEventListener("click", async () => { state.formatFilm = "por
 $("#p-paysage").addEventListener("click", async () => { state.formatFilm = "paysage"; appliquerFormat(); await montrerScene(state.sceneIdx); });
 $("#format-portrait").addEventListener("click", () => { state.formatFilm = "portrait"; appliquerFormat(); });
 $("#format-paysage").addEventListener("click", () => { state.formatFilm = "paysage"; appliquerFormat(); });
+$("#format-carre").addEventListener("click", () => { state.formatFilm = "carre"; appliquerFormat(); });
+$("#p-carre").addEventListener("click", async () => { state.formatFilm = "carre"; appliquerFormat(); await montrerScene(state.sceneIdx); });
 
 function ecrireExport(html, classe = "") {
   // Le statut doit se voir dans l'article ET dans le lecteur ouvert.
@@ -729,14 +876,55 @@ async function exporterFilm() {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ format: state.formatFilm }),
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.erreur || `le serveur a répondu ${response.status}`);
+    if (!response.ok) throw new Error(messageErreur(data, response.status));
+    state.exportEnCours = { mission: state.missionLivrable, format: state.formatFilm };
+    $("#export-barre").classList.remove("hidden");
+    $("#export-barre-fill").style.width = "2%";
+    $("#export-annuler").classList.remove("hidden");
     ecrireExport(t("exportLaunched", esc(data.scenes ?? state.manifest.length)));
   } catch (error) {
     ecrireExport(t("exportFailed", esc(error.message)), "error");
   }
 }
+$("#export-annuler").addEventListener("click", async () => {
+  if (!state.exportEnCours) return;
+  await fetch(`/api/mission/${state.exportEnCours.mission}/export?format=${state.exportEnCours.format}`, { method: "DELETE" });
+});
+function finExport() {
+  state.exportEnCours = null;
+  $("#export-barre").classList.add("hidden");
+  $("#export-annuler").classList.add("hidden");
+}
 $("#export-mp4").addEventListener("click", exporterFilm);
 $("#p-export").addEventListener("click", exporterFilm);
+
+async function telechargerPdf(id) {
+  const mid = id ?? state.missionLivrable;
+  if (!mid) { ecrireExport(t("exportNoArticle"), "error"); return; }
+  ecrireExport(t("pdfPrep"));
+  toast(t("pdfPrep"));
+  try {
+    const response = await fetch(`/api/mission/${mid}/pdf`);
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(messageErreur(data, response.status));
+    }
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const encode = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+    const nom = encode ? decodeURIComponent(encode[1]) : `article-${mid}.pdf`;
+    const url = URL.createObjectURL(await response.blob());
+    const lien = document.createElement("a");
+    lien.href = url; lien.download = nom;
+    document.body.appendChild(lien); lien.click(); lien.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    ecrireExport(t("pdfReady"));
+    toast(t("pdfReady"), "success");
+  } catch (error) {
+    ecrireExport(t("pdfFailed", esc(error.message)), "error");
+    toast(t("pdfFailed", error.message), "error");
+  }
+}
+$("#export-pdf").addEventListener("click", () => telechargerPdf());
 
 function cartesStats(cible, stats) {
   const cartes = [
@@ -851,9 +1039,14 @@ function appliquerTheme(theme) {
 }
 
 $("#nav-atelier").addEventListener("click", async () => {
-  await rafraichirHistorique();
-  frame(state.mission || state.archiveCount ? "frame-mission" : state.prenom ? "frame-question" : state.clesArmees ? "frame-prenom" : "frame-cles");
+  if (!state.clesArmees) { frame("frame-cles"); return; }
+  if (!state.prenom) { frame("frame-prenom"); return; }
+  frame("frame-accueil");
+  await Promise.all([rafraichirHistorique(), chargerSante()]);
 });
+$("#accueil-nouveau").addEventListener("click", allerQuestion);
+$("#nav-reglages").addEventListener("click", () => { majReglages(); frame("frame-reglages"); });
+$("#archive-search").addEventListener("input", rendreHistorique);
 $("#nav-archive").addEventListener("click", async () => { frame("frame-mission"); await rafraichirHistorique(); });
 $("#nav-prenom").addEventListener("click", () => {
   $("#prenom").value = state.prenomSauve || state.prenom || "";
@@ -902,32 +1095,191 @@ sources.onmessage = (event) => {
     case "note": log(`✎ Relecture §${ev.section} : ${ev.score}/10`); break;
     case "flotte": if (ev.cles) afficherFlotte(ev.cles); break;
     case "image": log(`🖼 ${ev.nom} générée par Agnes`); break;
-    case "dialogue": log(`${ev.agent} : ${ev.texte}`); break;
+    case "dialogue": log(`${ev.agent} : ${traduireVoix(ev.texte)}`); break;
     case "tts": parler(ev.texte, ev.voix || "H"); paroleAffichee(ev.voix, ev.texte); break;
     case "livre":
-      log(`★ Article terminé en ${ev.duree} s`, "sys"); afficherArticle(ev); rafraichirHistorique(); break;
+      log(`★ Article terminé en ${ev.duree} s`, "sys"); afficherArticle(ev); rafraichirHistorique(); chargerSante(); break;
     case "memoire": log(`Mémoire enrichie : ${ev.total} observation(s)`, "sys"); break;
     case "export":
-      if (ev.statut === "encours") ecrireExport(t("exportProgress", esc(ev.fait), esc(ev.total)));
-      else if (ev.statut === "pret") ecrireExport(t("exportReady", esc(ev.film)), "success");
-      else if (ev.statut === "echec") ecrireExport(t("exportFailed", esc(ev.erreur)), "error");
+      if (ev.statut === "encours") {
+        const pct = ev.total ? Math.round((100 * ev.fait) / ev.total) : 0;
+        $("#export-barre").classList.remove("hidden");
+        $("#export-barre-fill").style.width = `${pct}%`;
+        ecrireExport(t("exportProgressPct", esc(ev.fait), esc(ev.total), pct));
+      } else if (ev.statut === "pret") {
+        finExport();
+        ecrireExport(t("exportReady", esc(ev.film))
+          + (ev.dossier ? `<br><span class="muted">${esc(t("exportFolder", ev.dossier))}</span>` : ""), "success");
+        toast(t("exportReady", esc(ev.film)).replace(/<[^>]+>/g, ""), "success");
+        rafraichirHistorique(); chargerSante();
+      } else if (ev.statut === "annule") {
+        finExport(); ecrireExport(t("exportCancelled")); toast(t("exportCancelled"));
+      } else if (ev.statut === "echec") {
+        finExport();
+        ecrireExport(t("exportFailed", esc(messageErreur({ erreur: ev.erreur }))), "error");
+        toast(t("exportFailed", ""), "error");
+      }
       break;
-    case "erreur": log(ev.texte, "err"); $("#mission-status span").textContent = "ERREUR"; break;
+    case "erreur": log(messageErreur({ erreur: ev.texte }), "err"); toast(messageErreur({ erreur: ev.texte }), "error"); $("#mission-status span").textContent = "ERREUR"; break;
   }
 };
 
 $("#armer").addEventListener("click", armer);
 $("#valider-prenom").addEventListener("click", validerPrenom);
 $("#prenom").addEventListener("keydown", (event) => { if (event.key === "Enter") validerPrenom(); });
-$("#aller-question").addEventListener("click", () => frame("frame-question"));
+$("#aller-question").addEventListener("click", () => { frame("frame-accueil"); rendreAccueil(); chargerSante(); });
 $("#go").addEventListener("click", lancer);
 $("#question").addEventListener("input", questionSaisie);
 $("#analyser-maintenant").addEventListener("click", analyserBrouillon);
 $("#voix").addEventListener("click", () => {
   state.voixActive = !state.voixActive;
+  try { localStorage.setItem("dz-voix", state.voixActive ? "on" : "off"); } catch (_) {}
+  majSegmented();
   $("#voix").textContent = t(state.voixActive ? "voixOn" : "voixOff");
   if (!state.voixActive) arreterParole();
 });
+
+// ————— tableau de bord, styles, réglages —————
+async function chargerSante() {
+  try {
+    state.sante = await (await fetch("/api/sante")).json();
+  } catch (_) { state.sante = null; }
+  rendreAccueil();
+}
+function rendreAccueil() {
+  const titre = $("#titre-accueil");
+  if (!titre) return;
+  titre.textContent = t("accueilBonjour", state.prenom);
+  $("#accueil-sous").textContent = t("accueilSous");
+  const sante = state.sante || {};
+  $("#accueil-stats").innerHTML = [
+    [state.archiveCount, t("statArticles")],
+    [sante.videos ?? 0, t("statVideos")],
+    [sante.cles ?? 0, t("statCles")],
+  ].map(([v, l]) => `<div class="stat-card"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join("");
+  const derniers = state.archive.slice(0, 5);
+  $("#accueil-articles").innerHTML = derniers.length ? derniers.map((e) => `
+    <button class="accueil-article" type="button" data-id="${e.id}">
+      <span class="accueil-article-titre">#${e.id} — ${esc(e.titre || e.question)}</span>
+      <span class="histo-meta"><span class="badge">${e.langue === "ar" ? t("badgeAr") : t("badgeFr")}</span>
+      <span class="badge style">${esc(styleLabel(e.style_image))}</span>
+      <span>${esc(dateCourte(e.date))}</span></span>
+    </button>`).join("") : `<p class="muted">${esc(t("aucunArticle"))}</p>`;
+  $$("#accueil-articles .accueil-article").forEach((b) => b.addEventListener("click", () => {
+    frame("frame-mission");
+    document.querySelector(`#historique .histo[data-id="${b.dataset.id}"] button[data-a="voir"]`)?.click();
+  }));
+  const ligne = (label, valeur) => `<div class="sante-ligne"><span>${esc(label)}</span><strong>${valeur}</strong></div>`;
+  $("#accueil-sante").innerHTML =
+    ligne(t("santeServeur"), state.sante ? t("santeOk") : t("santeKo"))
+    + ligne(t("santeFfmpeg"), sante.ffmpeg ? t("santeOk") : t("santeKo"))
+    + ligne(t("santeCles"), sante.cles ? t("santeClesOk", sante.cles) : t("santeClesKo"))
+    + (sante.dernier_video
+      ? `<div class="sante-ligne"><span>${esc(t("dernierVideo"))}</span>
+         <a href="${esc(sante.dernier_video.film)}" download>${esc(t("telecharger"))} 🎬</a></div>`
+      : "");
+}
+async function chargerStyles() {
+  try {
+    const data = await (await fetch("/api/styles")).json();
+    state.styles = data.styles || [];
+  } catch (_) { state.styles = []; }
+  remplirStyles();
+}
+function remplirStyles() {
+  for (const [selectId, searchId] of [["#style-image", "#style-search"], ["#reg-style", "#reg-style-search"]]) {
+    const select = $(selectId);
+    if (!select || !state.styles.length) continue;
+    const q = ($(searchId)?.value || "").trim().toLowerCase();
+    const groupes = new Map();
+    for (const st of state.styles) {
+      const label = langue === "ar" ? st.ar : st.fr;
+      if (q && !label.toLowerCase().includes(q) && !st.ar.includes(q)
+          && !st.fr.toLowerCase().includes(q) && !st.cle.includes(q)) continue;
+      const g = langue === "ar" ? st.groupe_ar : st.groupe_fr;
+      if (!groupes.has(g)) groupes.set(g, []);
+      groupes.get(g).push(`<option value="${st.cle}"${st.cle === state.styleImage ? " selected" : ""}>${esc(label)}</option>`);
+    }
+    select.innerHTML = [...groupes.entries()]
+      .map(([g, opts]) => `<optgroup label="${esc(g)}">${opts.join("")}</optgroup>`).join("");
+    select.value = state.styleImage;
+  }
+}
+function majSegmented() {
+  const marquer = (id, valeur) => $$(`${id} button`).forEach((b) =>
+    b.classList.toggle("active", b.dataset.v === valeur));
+  marquer("#article-langue", state.articleLangue);
+  marquer("#reg-article-langue", state.articleLangue);
+  marquer("#reg-langue", langue);
+  marquer("#reg-format", state.formatFilm);
+  marquer("#reg-voix", state.voixActive ? "on" : "off");
+}
+function majReglages() {
+  $("#reg-prenom").value = state.prenomSauve || state.prenom || "";
+  remplirStyles();
+  majSegmented();
+}
+function brancherSegmented(id, appliquer) {
+  $$(`${id} button`).forEach((b) => b.addEventListener("click", () => appliquer(b.dataset.v)));
+}
+brancherSegmented("#article-langue", (v) => {
+  state.articleLangue = v;
+  try { localStorage.setItem("dz-article-lang", v); } catch (_) {}
+  majSegmented();
+});
+brancherSegmented("#reg-article-langue", (v) => {
+  state.articleLangue = v;
+  try { localStorage.setItem("dz-article-lang", v); } catch (_) {}
+  majSegmented(); toast(t("regSaved"), "success");
+});
+brancherSegmented("#reg-langue", (v) => { appliquerLangue(v); toast(t("regSaved"), "success"); });
+brancherSegmented("#reg-format", (v) => {
+  state.formatFilm = v;
+  try { localStorage.setItem("dz-format", v); } catch (_) {}
+  appliquerFormat(); majSegmented(); toast(t("regSaved"), "success");
+});
+brancherSegmented("#reg-voix", (v) => {
+  state.voixActive = v === "on";
+  try { localStorage.setItem("dz-voix", v); } catch (_) {}
+  $("#voix").textContent = t(state.voixActive ? "voixOn" : "voixOff");
+  if (!state.voixActive) arreterParole();
+  majSegmented();
+});
+for (const [selectId, searchId] of [["#style-image", "#style-search"], ["#reg-style", "#reg-style-search"]]) {
+  $(searchId)?.addEventListener("input", remplirStyles);
+  $(selectId)?.addEventListener("change", (event) => {
+    state.styleImage = event.target.value;
+    try { localStorage.setItem("dz-style", state.styleImage); } catch (_) {}
+    remplirStyles();
+  });
+}
+$("#reg-prenom-btn").addEventListener("click", async () => {
+  const prenom = $("#reg-prenom").value.trim();
+  if (!prenom) return;
+  const response = await fetch("/api/profil", { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prenom }) });
+  const data = await response.json().catch(() => ({}));
+  if (response.ok) {
+    state.prenom = state.prenomSauve = data.prenom;
+    try { localStorage.setItem("dz-prenom", data.prenom); } catch (_) {}
+    $("#prenom-affiche").textContent = data.prenom;
+    $("#reg-etat").textContent = t("regSaved");
+    toast(t("regSaved"), "success");
+  } else {
+    $("#reg-etat").textContent = messageErreur(data, response.status);
+    $("#reg-etat").className = "form-note error";
+  }
+});
+// préférences mémorisées
+try {
+  state.articleLangue = localStorage.getItem("dz-article-lang") || "auto";
+  state.styleImage = localStorage.getItem("dz-style") || "illustration";
+  state.formatFilm = localStorage.getItem("dz-format") || "portrait";
+  state.voixActive = localStorage.getItem("dz-voix") !== "off";
+} catch (_) {}
+$("#voix").textContent = t(state.voixActive ? "voixOn" : "voixOff");
+appliquerFormat();
+chargerStyles();
 
 let themeInitial = "nuit";
 try { themeInitial = localStorage.getItem("dz-theme") || "nuit"; } catch (_) {}
@@ -960,7 +1312,8 @@ Promise.all([fetch("/api/flotte").then((response) => response.json()), fetch("/a
         // Prénom déjà mémorisé : on ne le redemande pas à chaque lancement.
         $("#prenom-etat").textContent = t("prenomSaved", state.prenom);
         $("#prenom-etat").className = "form-note success";
-        frame("frame-question");
+        frame("frame-accueil");
+        rendreAccueil(); chargerSante();
       } else {
         frame("frame-prenom");
       }

@@ -120,6 +120,7 @@ web/
 | `GET /api/mission/{id}` | état, article, images, données et manifest |
 | `POST /api/mission/{id}/export` | `{ "format": "portrait|paysage" }` |
 | `GET /api/mission/{id}/film` | télécharger le MP4 rendu |
+| `GET /api/mission/{id}/pdf` | télécharger l’article en PDF (titre, date, question, texte, images, sources) |
 | `GET /api/historique` | archive locale des missions |
 
 ## Vérifications
@@ -135,3 +136,23 @@ Le thème **nuit** propose un habillage futuriste à grille et liserés algérie
 ## Visuels et licences
 
 Les licences sont détaillées dans [web/assets/LICENCES.md](web/assets/LICENCES.md). Le drapeau SVG provient de Wikimedia Commons en domaine public ; le GIF animé et le motif géométrique sont originaux au projet. Aucune ressource visuelle n’est obligatoirement chargée depuis un CDN : l’interface fonctionne hors ligne après installation.
+
+---
+
+## بالعربية — كيفاش يخدم البرنامج
+
+**التثبيت:** نزّل `STARSHIP.bat` واضغط عليه مرتين. هو يثبّت كلش وحدو (Python، المكتبات، ffmpeg) ويفتح البرنامج في المتصفح على `http://127.0.0.1:7891`. النافذة السوداء لازم تبقى مفتوحة وانت تخدم؛ إذا سكّرتها يتوقف البرنامج.
+
+**التحديث:** عاود شغّل `STARSHIP.bat` برك — ينزّل آخر نسخة وحدو، بلا ما يمس مفاتيحك ولا مقالاتك.
+
+**الخدمة اليومية:**
+1. أول مرة برك: حط مفاتيح Agnes واسمك — يتحفظو وما يعاودش يسقسيك.
+2. تفتح لك **الورشة**: سؤال جديد كبير، آخر مقالاتك، وحالة البرنامج (الخادم، الفيديو، المفاتيح).
+3. اكتب سؤالك: **المقال يخرج بلغة سؤالك** (سؤال بالعربية = مقال بالعربية)، وتقدر تفرض لغة أخرى من «لغة المقال». الموضوع يبقى كما طلبتو — ما يتفرضش عليه زاوية جزائرية إلا إذا طلبتها انت.
+4. اختر **ستايل الصور** من القائمة (أكثر من 70 ستايل مصنفين وقابلين للبحث: تصوير، رسم، أنيميشن، خيال، تصميم).
+5. المقال يتحفظ في **مقالاتي (الأرشيف)**: ابحث، افتح، شغّل الأنيماسيون، صدّر MP4 (عمودي/أفقي/مربع)، حمّل المقال **PDF** (زر «⬇ حمّل PDF» في المقال ولا قدام كل مقال في الأرشيف — فيه العنوان والتاريخ والسؤال والنص كامل بالصور والمصادر وأرقام الصفحات، والعربية فيه متصلة وRTL) ولا امسح.
+6. **الإعدادات ⚙️**: الاسم، لغة الواجهة والصوتين (عربية/Français)، لغة المقال الافتراضية، ستايل الصور، شكل الفيديو، الصوت شغّال/ساكت — كلش يتحفظ.
+
+**وين راهي ملفاتك؟**
+- المفاتيح والمقالات والذاكرة: في مجلد المستخدم، `STARTRECK` (مثال: `C:\Users\<اسمك>\STARTRECK`).
+- الصور والفيديوهات المصنوعة: مجلد `media` جنب البرنامج، كل مقال في `mission_<رقم>`؛ اسم الفيديو المنزّل يكون بعنوان المقال وتاريخه.

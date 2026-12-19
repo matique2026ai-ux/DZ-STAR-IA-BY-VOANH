@@ -7,21 +7,72 @@ muette (les deux voix sont celles du navigateur, non exportables)."""
 from __future__ import annotations
 
 import asyncio
+import re
 import shutil
 import textwrap
+from datetime import date
 from pathlib import Path
 
 from . import fleet, scenes
 
 FPS = 30
-FORMATS = {"portrait": (1080, 1920), "paysage": (1920, 1080)}
+FORMATS = {"portrait": (1080, 1920), "paysage": (1920, 1080), "carre": (1080, 1080)}
 
 POLICES = [
     "C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/arial.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
     "C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/calibri.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 ]
+
+
+def nom_film(titre: str, format_: str, jour: date | None = None) -> str:
+    """Nom de fichier téléchargeable : titre de l'article + date + format."""
+    base = re.sub(r"[^\w\u0600-\u06FF-]+", "-", (titre or "article").strip(),
+                  flags=re.UNICODE).strip("-")[:60] or "article"
+    return f"{base}-{(jour or date.today()).isoformat()}-{format_}.mp4"
+
+
+def _est_arabe(texte: str) -> bool:
+    return bool(re.search(r"[\u0600-\u06FF]", texte or ""))
+
+
+def _image_texte_arabe(texte: str, largeur: int, role: str,
+                       destination: Path) -> Path | None:
+    """Texte arabe rendu en PNG transparent (Pillow+raqm façonne et ordonne
+    l'arabe correctement, ce que drawtext de ffmpeg ne fait pas). Sans
+    Pillow, retourne None et l'appelant retombe sur drawtext."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except Exception:
+        return None
+    police = trouver_police()
+    if not police:
+        return None
+    lignes, taille = _texte_scene(texte, largeur, role)
+    try:
+        font = ImageFont.truetype(police, taille)
+    except Exception:
+        return None
+    mesure = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    boites = [mesure.textbbox((0, 0), ligne, font=font) for ligne in lignes.split("\n")]
+    largeur_texte = max((b[2] - b[0] for b in boites), default=0)
+    hauteur_ligne = int(taille * 1.45)
+    marge = 30
+    img = Image.new("RGBA", (min(largeur, largeur_texte + marge * 2),
+                             hauteur_ligne * len(boites) + marge * 2),
+                    (2, 5, 14, 140))
+    dessin = ImageDraw.Draw(img)
+    y = marge
+    for ligne in lignes.split("\n"):
+        boite = dessin.textbbox((0, 0), ligne, font=font)
+        x = (img.width - (boite[2] - boite[0])) // 2 - boite[0]
+        dessin.text((x, y), ligne, font=font, fill=(255, 255, 255, 255))
+        y += hauteur_ligne
+    img.save(destination)
+    return destination
 
 
 def trouver_ffmpeg() -> str | None:
@@ -148,7 +199,13 @@ async def exporter(manifest: list[dict], mission_id: int, format_: str,
     try:
         for i, sc in enumerate(manifest):
             fichier_txt = travail / f"txt_{i}.txt"
-            filtres, duree = _filtres(sc, i, (W, H), police, fichier_txt)
+            png_arabe = None
+            if _est_arabe(sc.get("texte", "")):
+                png_arabe = _image_texte_arabe(
+                    sc.get("texte", ""), W, sc.get("role", ""),
+                    travail / f"ar_{i}.png")
+            filtres, duree = _filtres(
+                sc, i, (W, H), None if png_arabe else police, fichier_txt)
             segment = travail / f"seg_{i:03d}.mp4"
             args = ["-y", "-hide_banner", "-loglevel", "error"]
             img = fleet.MEDIA / sc["image"] if sc.get("image") else None
@@ -162,7 +219,13 @@ async def exporter(manifest: list[dict], mission_id: int, format_: str,
                         f":c0=0x{palette['ciel2'][1:]}:c1=0x{palette['ciel1'][1:]}"
                         f":x0=0:y0=0:x1=0:y1={H}:d={duree:.2f}:r={FPS}")
                 args += ["-f", "lavfi", "-t", f"{duree:.2f}", "-i", fond]
-            args += ["-filter_complex", f"[0:v]{filtres}[v]",
+            if png_arabe:
+                args += ["-i", str(png_arabe)]
+                chaine = (f"[0:v]{filtres}[fond];"
+                          f"[fond][1:v]overlay=(W-w)/2:H-h-110[v]")
+            else:
+                chaine = f"[0:v]{filtres}[v]"
+            args += ["-filter_complex", chaine,
                      "-map", "[v]", "-t", f"{duree:.2f}",
                      "-r", str(FPS), "-c:v", "libx264",
                      "-pix_fmt", "yuv420p", "-preset", "veryfast",

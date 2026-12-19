@@ -21,6 +21,7 @@
     <button id="nav-prenom" type="button" data-i18n="navPrenom">👤 الاسم</button>
     <button id="nav-connaissances" type="button"><span data-i18n="navKb">🧠 المعرفة</span> <span id="kb-count" class="nav-count">0</span></button>
     <button id="nav-medias" type="button" data-i18n="navMedias">📰 الوسائط</button>
+    <button id="nav-reglages" type="button" data-i18n="navReglages">⚙️ الإعدادات</button>
     <button id="nav-lang" type="button" title="Langue / اللغة">Français</button>
     <button id="theme" type="button" title="Changer de thème">🌙</button>
   </nav>
@@ -30,6 +31,57 @@
 
 <main id="app">
   <div id="chargement" class="chargement"><i class="red-dot large"></i><span>Vive l’Algérie !</span></div>
+  <section id="frame-accueil" class="frame" aria-labelledby="titre-accueil">
+    <div class="accueil-tete">
+      <h1 id="titre-accueil">مرحبا</h1>
+      <p class="lead" id="accueil-sous"></p>
+      <button id="accueil-nouveau" class="primary big" type="button" data-i18n="accueilNouveau">✍️ سؤال جديد — اصنع مقال وفيديو</button>
+    </div>
+    <div class="stats-grid" id="accueil-stats"></div>
+    <div class="accueil-grid">
+      <div class="card accueil-card">
+        <h2 data-i18n="accueilDerniers">📚 آخر المقالات</h2>
+        <div id="accueil-articles"><div class="squelette"></div><div class="squelette"></div></div>
+      </div>
+      <div class="card accueil-card">
+        <h2 data-i18n="accueilEtat">🩺 حالة البرنامج</h2>
+        <div id="accueil-sante"><div class="squelette"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="frame-reglages" class="frame" aria-labelledby="titre-reglages">
+    <div class="section-heading"><div><h1 id="titre-reglages" data-i18n="navReglages">⚙️ الإعدادات</h1></div></div>
+    <div class="card form-card">
+      <label data-i18n="regNom">اسمك</label>
+      <div class="reg-ligne"><input id="reg-prenom" type="text" maxlength="40"><button id="reg-prenom-btn" class="secondary" type="button" data-i18n="regSave">احفظ</button></div>
+      <label data-i18n="regLangue">لغة الواجهة والصوتين</label>
+      <div class="segmented" id="reg-langue">
+        <button type="button" data-v="ar">العربية</button><button type="button" data-v="fr">Français</button>
+      </div>
+      <label data-i18n="regArticleLangue">لغة المقال الافتراضية</label>
+      <div class="segmented" id="reg-article-langue">
+        <button type="button" data-v="auto" data-i18n="langueAuto">حسب السؤال</button>
+        <button type="button" data-v="ar">العربية</button><button type="button" data-v="fr">Français</button>
+      </div>
+      <label data-i18n="regStyle">ستايل الصور الافتراضي</label>
+      <input id="reg-style-search" type="search" data-i18n-ph="styleSearch" placeholder="ابحث على ستايل…">
+      <select id="reg-style" size="8"></select>
+      <label data-i18n="regFormat">شكل الفيديو الافتراضي</label>
+      <div class="segmented" id="reg-format">
+        <button type="button" data-v="portrait" data-i18n="formatPortrait">📱 عمودي 9:16</button>
+        <button type="button" data-v="paysage" data-i18n="formatPaysage">🖥 أفقي 16:9</button>
+        <button type="button" data-v="carre" data-i18n="formatCarre">⬛ مربع 1:1</button>
+      </div>
+      <label data-i18n="regVoix">الصوتان</label>
+      <div class="segmented" id="reg-voix">
+        <button type="button" data-v="on" data-i18n="voixOnCourt">شغّال</button>
+        <button type="button" data-v="off" data-i18n="voixOffCourt">ساكت</button>
+      </div>
+      <p class="form-note" id="reg-etat" aria-live="polite"></p>
+    </div>
+  </section>
+
   <section id="frame-cles" class="frame" aria-labelledby="titre-cles">
     <div class="welcome">
       <img src="/assets/drapeau-algerie-anime.gif" alt="Drapeau algérien animé" class="welcome-flag">
@@ -89,6 +141,19 @@
     <div class="question-layout">
       <div class="card form-card question-card">
         <label for="question" data-i18n="questionLabel">اكتب سؤالك ولا مشروعك هنا</label>
+        <div class="choix-ligne">
+          <span class="choix-label" data-i18n="articleLangueLabel">لغة المقال:</span>
+          <div class="segmented" id="article-langue">
+            <button type="button" data-v="auto" data-i18n="langueAuto">حسب السؤال</button>
+            <button type="button" data-v="ar">العربية</button>
+            <button type="button" data-v="fr">Français</button>
+          </div>
+        </div>
+        <div class="choix-ligne">
+          <span class="choix-label" data-i18n="styleLabel">ستايل الصور:</span>
+          <input id="style-search" type="search" data-i18n-ph="styleSearch" placeholder="ابحث على ستايل… (أنمي، سينمائي، مائي…)">
+        </div>
+        <select id="style-image" size="6" aria-label="Style des images"></select>
         <textarea id="question" rows="9" placeholder="Écris ta demande exacte… plus tu donnes de contexte, plus l’article sera précis."></textarea>
         <div class="question-actions">
           <button id="go" class="primary" type="button" data-i18n="goBtn">اصنع مقالي الجزائري</button>
@@ -125,11 +190,15 @@
         <div id="actions-livrable" class="actions-livrable hidden">
           <button id="animer" class="secondary" type="button" data-i18n="animer">▶ شغّل الأنيماسيون</button>
           <button id="export-mp4" class="secondary" type="button" data-i18n="exportBtn">⬇ صدّر MP4</button>
+          <button id="export-pdf" class="secondary" type="button" data-i18n="pdfBtn">⬇ حمّل PDF</button>
           <div class="format-buttons" aria-label="Format de l’export">
             <button id="format-portrait" class="active" type="button" data-i18n="formatPortrait">📱 عمودي للهاتف 9:16</button>
             <button id="format-paysage" type="button" data-i18n="formatPaysage">🖥 أفقي للشاشة 16:9</button>
+            <button id="format-carre" type="button" data-i18n="formatCarre">⬛ مربع 1:1</button>
           </div>
+          <div id="export-barre" class="export-barre hidden"><i id="export-barre-fill"></i></div>
           <p id="export-etat" class="form-note"></p>
+          <button id="export-annuler" class="secondary hidden" type="button" data-i18n="exportCancel">✖ أوقف صنع الفيديو</button>
         </div>
         <details id="memoire-bloc" class="memory-block hidden">
           <summary>Enrichir la mémoire « qu’est-ce qu’un vrai Algérien ? »</summary>
@@ -146,6 +215,7 @@
       </article>
       <aside class="card mission-side">
         <h2 data-i18n="navArchive">📚 مقالاتي (الأرشيف)</h2><p class="muted" data-i18n="archiveHelp">اضغط 📖 قدام أي مقال باش يرجع يظهر هنا، تقراه وتشغّل الأنيماسيون وتصدّرو MP4.</p>
+        <input id="archive-search" type="search" data-i18n-ph="archiveSearch" placeholder="ابحث في مقالاتك…">
         <div id="historique" class="historique"></div>
       </aside>
     </div>
@@ -176,6 +246,7 @@
   </section>
 </main>
 
+<div id="toasts" aria-live="polite"></div>
 <div id="parole" class="parole" aria-live="polite"><span class="red-dot"></span><span id="parole-texte">Les voix de l’IA apparaîtront ici.</span></div>
 
 <div id="player" class="player hidden" role="dialog" aria-modal="true" aria-label="Animation de l’article">
@@ -198,6 +269,7 @@
       <span id="p-compteur">0 / 0</span>
       <button id="p-portrait" class="active" type="button" title="Portrait TikTok">📱</button>
       <button id="p-paysage" type="button" title="Paysage">🖥</button>
+      <button id="p-carre" type="button" title="Carré">⬛</button>
       <button id="p-export" type="button" data-i18n="pExport">🎬 صدّر MP4</button>
       <button id="p-fermer" type="button" title="Fermer">✕</button>
     </div>
