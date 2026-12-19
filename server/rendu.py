@@ -19,9 +19,11 @@ FPS = 30
 FORMATS = {"portrait": (1080, 1920), "paysage": (1920, 1080), "carre": (1080, 1080)}
 
 POLICES = [
+    "C:/Windows/Fonts/tahomabd.ttf", "C:/Windows/Fonts/tahoma.ttf",
     "C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/arial.ttf",
     "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf",
     "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+    "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
     "C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/calibri.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
@@ -39,11 +41,39 @@ def _est_arabe(texte: str) -> bool:
     return bool(re.search(r"[\u0600-\u06FF]", texte or ""))
 
 
+def _raqm_disponible() -> bool:
+    try:
+        from PIL import features
+        return bool(features.check("raqm"))
+    except Exception:
+        return False
+
+
+def _preparer_ligne_arabe(ligne: str,
+                          forcer_sans_raqm: bool = False) -> tuple[str, str]:
+    """(texte à dessiner, direction) pour une ligne arabe.
+
+    Avec libraqm : texte logique brut + direction='rtl', raqm façonne et
+    ordonne. SANS raqm (Pillow de base, cas Windows d'Aria 2026-12-19 :
+    lettres inversées/déconnectées, illisible) : arabic_reshaper relie les
+    lettres et python-bidi met la ligne en ordre visuel, dessinée en 'ltr'.
+    Jamais les deux à la fois (double façonnage = texte miroir)."""
+    if not forcer_sans_raqm and _raqm_disponible():
+        return ligne, "rtl"
+    try:
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+        return get_display(arabic_reshaper.reshape(ligne)), "ltr"
+    except Exception:
+        return ligne, "rtl"
+
+
 def _image_texte_arabe(texte: str, largeur: int, role: str,
-                       destination: Path) -> Path | None:
-    """Texte arabe rendu en PNG transparent (Pillow+raqm façonne et ordonne
-    l'arabe correctement, ce que drawtext de ffmpeg ne fait pas). Sans
-    Pillow, retourne None et l'appelant retombe sur drawtext."""
+                       destination: Path,
+                       forcer_sans_raqm: bool = False) -> Path | None:
+    """Texte arabe rendu en PNG (fond sombre translucide) à incruster par
+    ffmpeg, qui ne façonne pas l'arabe. Sans Pillow/police, retourne None
+    et l'appelant retombe sur drawtext."""
     try:
         from PIL import Image, ImageDraw, ImageFont
     except Exception:
@@ -52,12 +82,30 @@ def _image_texte_arabe(texte: str, largeur: int, role: str,
     if not police:
         return None
     lignes, taille = _texte_scene(texte, largeur, role)
+    preparees = [_preparer_ligne_arabe(ligne, forcer_sans_raqm)
+                 for ligne in lignes.split("\n")]
     try:
-        font = ImageFont.truetype(police, taille)
+        if any(d == "ltr" for _, d in preparees):
+            # Texte déjà façonné/ordonné : moteur BASIQUE obligatoire, sinon
+            # raqm (s'il est là) réordonne une 2e fois = miroir illisible.
+            font = ImageFont.truetype(
+                police, taille, layout_engine=ImageFont.Layout.BASIC)
+        else:
+            font = ImageFont.truetype(police, taille)
     except Exception:
         return None
+
+    def boite(dessin, texte_ligne, direction):
+        kwargs = {"font": font, "direction": direction}
+        if direction == "rtl":
+            kwargs["language"] = "ar"
+        try:
+            return dessin.textbbox((0, 0), texte_ligne, **kwargs)
+        except Exception:
+            return dessin.textbbox((0, 0), texte_ligne, font=font)
+
     mesure = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
-    boites = [mesure.textbbox((0, 0), ligne, font=font) for ligne in lignes.split("\n")]
+    boites = [boite(mesure, t, d) for t, d in preparees]
     largeur_texte = max((b[2] - b[0] for b in boites), default=0)
     hauteur_ligne = int(taille * 1.45)
     marge = 30
@@ -66,10 +114,17 @@ def _image_texte_arabe(texte: str, largeur: int, role: str,
                     (2, 5, 14, 140))
     dessin = ImageDraw.Draw(img)
     y = marge
-    for ligne in lignes.split("\n"):
-        boite = dessin.textbbox((0, 0), ligne, font=font)
-        x = (img.width - (boite[2] - boite[0])) // 2 - boite[0]
-        dessin.text((x, y), ligne, font=font, fill=(255, 255, 255, 255))
+    for (texte_ligne, direction), b in zip(preparees, boites):
+        x = (img.width - (b[2] - b[0])) // 2 - b[0]
+        kwargs = {"font": font, "fill": (255, 255, 255, 255),
+                  "direction": direction}
+        if direction == "rtl":
+            kwargs["language"] = "ar"
+        try:
+            dessin.text((x, y), texte_ligne, **kwargs)
+        except Exception:
+            dessin.text((x, y), texte_ligne, font=font,
+                        fill=(255, 255, 255, 255))
         y += hauteur_ligne
     img.save(destination)
     return destination

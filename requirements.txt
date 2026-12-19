@@ -5,3 +5,5 @@ pydantic>=2.6
 Pillow>=10
 fpdf2>=2.7,<3
 uharfbuzz>=0.37
+arabic-reshaper>=3
+python-bidi>=0.4
