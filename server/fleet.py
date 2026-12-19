@@ -37,7 +37,7 @@ NUDITY_BAN = ("STRICT RULE: absolutely no nudity, no nude figures, no "
               "erotic or sexualized content of any kind; every figure is "
               "fully clothed. No text in the image.")
 
-SK_RE = re.compile(r"sk-[A-Za-z0-9_\-]{8,}")
+SK_RE = re.compile(r"sk-[A-Za-z0-9_.\-]{8,}")
 
 
 class Cle:
@@ -82,6 +82,7 @@ class Flotte:
         self.cles: list[Cle] = []
         self.client: httpx.AsyncClient | None = None
         self.origine = ""
+        self.derniere_sauvegarde: list[str] = []
 
     # ————— chargement —————
     def charger(self) -> int:
@@ -106,7 +107,13 @@ class Flotte:
             return 0
         self.cles = [Cle(label, cle, rpm) for label, cle, rpm in cles]
         self.origine = "collées dans le HUD"
-        self._sauvegarder(cles)
+        # Sauvegarde VÉRIFIÉE : si aucun fichier n'a pu être écrit et relu,
+        # on lève — l'interface ne doit jamais annoncer « enregistrées »
+        # pour des clés qui disparaîtront au redémarrage.
+        self.derniere_sauvegarde = self._sauvegarder(cles)
+        if not self.derniere_sauvegarde:
+            raise OSError("impossible d'écrire cles.json "
+                          "(profil ni dossier du programme)")
         return len(self.cles)
 
     @staticmethod
@@ -121,13 +128,32 @@ class Flotte:
         except Exception:
             return CODE_DIR / "cles.json"
 
-    def _sauvegarder(self, cles: list[tuple[str, str, int]]) -> None:
-        try:
-            self._chemin_sauvegarde().write_text(
-                json.dumps({"cles": [f"{l}|{r}|{k}" for l, r, k in cles]},
-                           ensure_ascii=False, indent=2), encoding="utf-8")
-        except Exception:
-            pass
+    def _sauvegarder(self, cles: list[tuple[str, str, int]]) -> list[str]:
+        """Écrit les clés à DEUX endroits et relit pour vérifier :
+        1. PROFILE\\STARTRECK\\cles.json (stable, hors dossier du code) ;
+        2. cles.json à la racine du programme (STARSHIP.bat ne l'écrase
+           pas : il ne remplace que server/ et web/).
+        Format « label|rpm|sk-… » (l'ordre que parser_cles relit).
+        Retourne les chemins réellement écrits ET relus avec succès."""
+        contenu = json.dumps(
+            {"cles": [f"{label}|{rpm}|{cle}" for label, cle, rpm in cles]},
+            ensure_ascii=False, indent=2)
+        attendues = {cle for _, cle, _ in cles}
+        ecrits: list[str] = []
+        for chemin in dict.fromkeys(
+                [self._chemin_sauvegarde(), CODE_DIR / "cles.json"]):
+            try:
+                chemin.parent.mkdir(parents=True, exist_ok=True)
+                chemin.write_text(contenu, encoding="utf-8")
+                relu = json.loads(chemin.read_text(encoding="utf-8"))
+                entrees = relu.get("cles") if isinstance(relu, dict) else []
+                trouvees = {c for _, c, _ in
+                            parser_cles("\n".join(str(e) for e in entrees))}
+                if attendues <= trouvees:
+                    ecrits.append(str(chemin))
+            except Exception:
+                continue
+        return ecrits
 
     def chemins_cles(self) -> list[Path]:
         candidats = []
@@ -150,6 +176,12 @@ class Flotte:
         return out
 
     def _cles_fichier(self) -> tuple[list[tuple[str, str, int]], str]:
+        # Fusionne TOUS les emplacements connus : un fichier vide ou
+        # illisible à un endroit ne doit pas masquer les clés sauvées
+        # à l'autre (profil + racine du programme).
+        fusion: list[tuple[str, str, int]] = []
+        vues: set[str] = set()
+        origines: list[str] = []
         for fichier in self.chemins_cles():
             if not fichier.exists():
                 continue
@@ -160,9 +192,12 @@ class Flotte:
             entrees = data.get("cles") if isinstance(data, dict) else data
             cles = parser_cles("\n".join(str(e) for e in entrees)
                                if isinstance(entrees, list) else "")
-            if cles:
-                return cles, str(fichier)
-        return [], ""
+            nouvelles = [c for c in cles if c[1] not in vues]
+            if nouvelles:
+                fusion.extend(nouvelles)
+                vues.update(c[1] for c in nouvelles)
+                origines.append(str(fichier))
+        return fusion, " + ".join(origines)
 
     def _cles_bigone(self) -> list[tuple[str, str, int]]:
         """Import automatique des clés actives d'une installation BIGONE
@@ -354,11 +389,16 @@ def parser_cles(texte: str) -> list[tuple[str, str, int]]:
         if not brut or brut.startswith(("#", "//")):
             continue
         for m in re.finditer(r'([^|"\[\]{}]+)\|(\d{1,4})\|'
-                             r'(sk-[A-Za-z0-9_\-]{8,})', brut):
+                             r'([A-Za-z0-9_.\-]{16,})', brut):
             ajouter(m.group(1).strip().strip('" ,'), m.group(3),
                     int(m.group(2)))
         for m in SK_RE.finditer(brut):
             ajouter("", m.group(0), RPM_DEFAUT)
+        # مفتاح Agnes قد لا يبدأ بـ sk- : سطر وحده بلا فراغات وطويل
+        # بما يكفي يُقبل كما هو، بدل رفض صامت يبان كأن الزر ما يخدمش.
+        jeton = brut.strip('" ,')
+        if re.fullmatch(r'[A-Za-z0-9_.\-]{16,}', jeton):
+            ajouter("", jeton, RPM_DEFAUT)
     return out
 
 

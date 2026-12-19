@@ -42,7 +42,7 @@ const I18N = {
     prenomLead: "واش اسمك؟ نكتبوه مرة وحدة ويتحفظ، ما نعاودوش نسقسيوك كل مرة.",
     prenomLabel: "اسمك", prenomBtn: "احفظ اسمي وكمل",
     allerQuestion: "روح للسؤال", questionLabel: "اكتب سؤالك ولا مشروعك هنا",
-    goBtn: "اصنع مقالي الجزائري", animer: "▶ شغّل الأنيماسيون",
+    goBtn: "✨ اصنع المقال والفيديو", animer: "▶ شغّل الأنيماسيون",
     exportBtn: "⬇ صدّر MP4", pExport: "🎬 صدّر MP4",
     pdfBtn: "⬇ حمّل PDF", pdfCourt: "PDF",
     pdfPrep: "راني نجهّز في PDF تاع المقال…",
@@ -62,6 +62,17 @@ const I18N = {
     prenomChange: (n) => `الاسم المحفوظ: ${n}. بدّلو هنا إذا حبيت.`,
     articleReopened: (id) => `المقال رقم ${id} رجع من مقالاتي.`,
     voixOn: "🔊 الصوت: شغّال", voixOff: "🔇 الصوت: ساكت",
+    modeClesOk: "المفاتيح مسجلة ✅", modeClesKo: "المفاتيح مطلوبة",
+    modeArticle: "المقال واجد", modeServeur: "خادم محلي",
+    qEyebrow: "سؤالك · مشروعك", qTitre: "واش هو سؤالك،",
+    qLead: "اكتب موضوعك كما تحب، والمقال يتبع لغتك وموضوعك.",
+    analyseTitre: "الحوار وانت تكتب",
+    analyseVide: "ابدا اكتب: الصوتين يحللو طلبك.",
+    paroleVide: "كلام الصوتين يبان هنا.",
+    mEyebrow: "ورشة DZ-STAR-IA", mTitre: "مقالك يتحرك ويعيش.",
+    mEnCours: "قيد العمل", mFil: "خيط العمل", mPlan: "الخطة",
+    mClesActives: "المفاتيح الشغالة",
+    mArticleVide: "المقال يبان هنا، مرتب كامل.",
     analyseEcoute: "الصوتان يسمعان سؤالك…", analyseH: "الصوت الرجالي · إعادة صياغة",
     analyseF: "الصوت النسائي · سؤال موازٍ", analysePrenom: "الصوت النسائي · الاسم",
     analyseMethode: "الصوت الرجالي · الطريقة", analyseSecours: "راني نقرا سؤالك ونحضّر لك الأسئلة.",
@@ -112,7 +123,7 @@ const I18N = {
     prenomLead: "Comment l’IA doit-elle t’appeler ? Écrit une fois, il sera mémorisé.",
     prenomLabel: "Ton prénom", prenomBtn: "VALIDER MON PRÉNOM",
     allerQuestion: "ALLER À MA QUESTION", questionLabel: "Ta question ou ton projet",
-    goBtn: "CRÉER MON ARTICLE ALGÉRIEN", animer: "▶ ANIMER L’ÉMISSION",
+    goBtn: "✨ CRÉER L’ARTICLE ET LA VIDÉO", animer: "▶ ANIMER L’ÉMISSION",
     exportBtn: "⬇ EXPORTER EN MP4", pExport: "🎬 MP4",
     pdfBtn: "⬇ Télécharger le PDF", pdfCourt: "PDF",
     pdfPrep: "Préparation du PDF de l’article…",
@@ -132,6 +143,17 @@ const I18N = {
     prenomChange: (n) => `Prénom mémorisé : ${n}. Change-le ici si tu veux.`,
     articleReopened: (id) => `Article n°${id} rouvert depuis l’archive.`,
     voixOn: "🔊 Voix : ON", voixOff: "🔇 Voix : OFF",
+    modeClesOk: "CLÉS ENREGISTRÉES", modeClesKo: "CLÉS REQUISES",
+    modeArticle: "ARTICLE LIVRÉ", modeServeur: "SERVEUR LOCAL",
+    qEyebrow: "TON PROJET", qTitre: "Quelle est votre question,",
+    qLead: "Écris ton sujet comme tu veux : l’article suit ta langue et ton sujet.",
+    analyseTitre: "LA CONVERSATION PENDANT QUE TU ÉCRIS",
+    analyseVide: "Commence à écrire : les voix analysent ta demande.",
+    paroleVide: "Les voix de l’IA apparaîtront ici.",
+    mEyebrow: "ATELIER DZ-STAR-IA", mTitre: "Ton article prend vie.",
+    mEnCours: "EN COURS", mFil: "Le fil de l’IA", mPlan: "Plan",
+    mClesActives: "Clés actives",
+    mArticleVide: "L’article apparaîtra ici, entièrement mis en page.",
     analyseEcoute: "Les voix écoutent ton brouillon…", analyseH: "IA homme · reformulation",
     analyseF: "IA femme · question parallèle", analysePrenom: "IA femme · prénom",
     analyseMethode: "IA homme · méthode", analyseSecours: "Je lis ta question et je prépare les questions.",
@@ -247,7 +269,7 @@ function mode(texte) {
 function log(texte, classe = "") {
   const ligne = document.createElement("div");
   ligne.className = `tick ${classe}`;
-  ligne.textContent = texte;
+  ligne.textContent = traduireVoix(texte, "البرنامج واجد والمفاتيح مسجلة. ✅");
   $("#flux").prepend(ligne);
   while ($("#flux").children.length > 80) $("#flux").lastChild.remove();
 }
@@ -378,7 +400,7 @@ function reinitialiserMission() {
   $("#flux").innerHTML = "";
   $("#plan").innerHTML = "";
   $("#flotte").innerHTML = "";
-  $("#livrable").innerHTML = '<p class="muted">L’article apparaîtra ici, entièrement mis en page.</p>';
+  $("#livrable").innerHTML = `<p class="muted">${t("mArticleVide")}</p>`;
   $("#charts").innerHTML = "";
   $("#data-note").textContent = "";
   $("#actions-livrable").classList.add("hidden");
@@ -398,7 +420,7 @@ function afficherFlotte(cles) {
       <strong>${esc(cle.label)}</strong><br>${esc(cle.rpm_utilise)}/${esc(cle.rpm)} rpm · ${esc(cle.en_vol)} en vol · ${esc(cle.appels)} appels
     </div>`).join("") || '<p class="muted">Aucune clé active.</p>';
   if (state.clesArmees) {
-    mode("CLÉS ENREGISTRÉES");
+    mode(t("modeClesOk"));
     $("#cles-etat").textContent = `${cles.length} clé(s) Agnes enregistrée(s) sur cette machine.`;
     $("#cles-etat").className = "form-note success";
     $("#armer").textContent = "CONTINUER";
@@ -494,7 +516,7 @@ function afficherArticle(mission) {
   $("#memoire-bloc").classList.remove("hidden");
   $("#reecriture").classList.remove("hidden");
   $("#animer").style.display = state.manifest.length ? "block" : "none";
-  mode("ARTICLE LIVRÉ");
+  mode(t("modeArticle"));
   $("#mission-status span").textContent = "LIVRÉ";
 }
 
@@ -593,7 +615,7 @@ async function armer() {
   const texte = $("#cles").value.trim();
   if (!texte && state.clesArmees) { frame(state.prenom ? "frame-accueil" : "frame-prenom"); return; }
   if (!texte) {
-    $("#cles-etat").textContent = "Colle au moins une clé commençant par sk-.";
+    $("#cles-etat").textContent = langue === "ar" ? "الصق مفتاح Agnes أولًا، من بعد اضغط الحفظ." : "Colle d’abord ta clé Agnes, puis enregistre."; toast($("#cles-etat").textContent, "error");
     $("#cles-etat").className = "form-note error";
     return;
   }
@@ -604,13 +626,17 @@ async function armer() {
     if (!response.ok) throw new Error(data.erreur || "Clés refusées");
     $("#cles").value = "";
     afficherFlotte(data.stats);
-    $("#cles-etat").textContent = `${data.cles} clé(s) enregistrée(s) localement. La production réelle commencera avec la mission.`;
+    $("#cles-etat").textContent = langue === "ar"
+      ? `✅ تحفظت ${data.cles} مفتاح في: ${(data.sauvegardees_dans || []).join(" + ")} — ما تعاوديهاش كل مرة.`
+      : `✅ ${data.cles} clé(s) enregistrée(s) dans : ${(data.sauvegardees_dans || []).join(" + ")}`;
     $("#cles-etat").className = "form-note success";
-    await delai(450);
+    toast($("#cles-etat").textContent, "success");
+    await delai(900);
     frame(state.prenom ? "frame-accueil" : "frame-prenom"); chargerSante();
   } catch (error) {
-    $("#cles-etat").textContent = error.message;
+    $("#cles-etat").textContent = (langue === "ar" ? "❌ ما تحفظش المفتاح: " : "❌ Clé non enregistrée : ") + messageErreur({ erreur: error.message });
     $("#cles-etat").className = "form-note error";
+    toast($("#cles-etat").textContent, "error");
   } finally {
     $("#armer").disabled = false;
   }
@@ -619,7 +645,7 @@ async function armer() {
 async function validerPrenom() {
   const prenom = $("#prenom").value.trim();
   if (!prenom) {
-    $("#prenom-etat").textContent = "Écris ton prénom pour continuer.";
+    $("#prenom-etat").textContent = langue === "ar" ? "اكتب اسمك أولًا." : "Écris ton prénom pour continuer."; toast($("#prenom-etat").textContent, "error");
     $("#prenom-etat").className = "form-note error";
     return;
   }
@@ -634,14 +660,15 @@ async function validerPrenom() {
     try { localStorage.setItem("dz-prenom", data.prenom); } catch (_) {}
     $("#prenom").value = data.prenom;
     $("#prenom-affiche").textContent = state.prenom;
-    $("#prenom-etat").textContent = "Prénom enregistré localement.";
+    $("#prenom-etat").textContent = t("prenomSaved", state.prenom); toast($("#prenom-etat").textContent, "success");
     $("#prenom-etat").className = "form-note success";
     if (!premiereFois) { frame("frame-accueil"); rendreAccueil(); return; }
     $("#dialogue-intro").innerHTML = "";
     frame("frame-dialogue");
     await jouerIntroduction();
   } catch (error) {
-    $("#prenom-etat").textContent = error.message;
+    $("#prenom-etat").textContent = (langue === "ar" ? "❌ ما تحفظش الاسم: " : "❌ Prénom non enregistré : ") + messageErreur({ erreur: error.message });
+    toast($("#prenom-etat").textContent, "error");
     $("#prenom-etat").className = "form-note error";
   } finally {
     $("#valider-prenom").disabled = false;
@@ -726,7 +753,7 @@ async function lancer() {
     const data = await response.json();
     if (!response.ok) throw new Error(messageErreur(data, response.status));
     state.mission = data.mission;
-    $("#mission-status span").textContent = "EN COURS";
+    $("#mission-status span").textContent = t("mEnCours");
   } catch (error) {
     log(error.message, "err");
     $("#mission-status span").textContent = "ERREUR";
@@ -1056,6 +1083,7 @@ $("#nav-atelier").addEventListener("click", async () => {
   frame("frame-accueil");
   await Promise.all([rafraichirHistorique(), chargerSante()]);
 });
+const allerQuestion = () => frame(state.prenom ? "frame-question" : state.clesArmees ? "frame-prenom" : "frame-cles");
 $("#accueil-nouveau").addEventListener("click", allerQuestion);
 $("#nav-reglages").addEventListener("click", () => { majReglages(); majRegCles(); frame("frame-reglages"); });
 $("#archive-search").addEventListener("input", rendreHistorique);
@@ -1066,7 +1094,6 @@ $("#nav-prenom").addEventListener("click", () => {
   $("#prenom-etat").className = "form-note success";
   frame("frame-prenom");
 });
-const allerQuestion = () => frame(state.prenom ? "frame-question" : state.clesArmees ? "frame-prenom" : "frame-cles");
 $("#nouvelle-question").addEventListener("click", allerQuestion);
 $("#nav-question").addEventListener("click", allerQuestion);
 $("#nav-connaissances").addEventListener("click", async () => { frame("frame-connaissances"); await chargerConnaissances(); });
@@ -1084,9 +1111,9 @@ sources.onmessage = (event) => {
   const ev = JSON.parse(event.data);
   switch (ev.type) {
     case "systeme":
-      log(ev.texte, "sys"); mode("CLÉS ENREGISTRÉES"); break;
+      log(ev.texte, "sys"); mode(t("modeClesOk")); break;
     case "alerte":
-      log(ev.texte, "err"); mode("CLÉS REQUISES"); break;
+      log(ev.texte, "err"); mode(t("modeClesKo")); break;
     case "profil":
       state.prenomSauve = ev.prenom || state.prenomSauve;
       if (state.prenom) $("#prenom-affiche").textContent = state.prenom;
@@ -1339,7 +1366,7 @@ demarrage()
       try { prenomLocal = localStorage.getItem("dz-prenom") || ""; } catch (_) {}
       state.prenomSauve = prenomLocal; state.prenom = prenomLocal;
       $("#prenom-affiche").textContent = state.prenom || "ami";
-      mode("SERVEUR LOCAL");
+      mode(t("modeServeur"));
       frame(state.prenom ? "frame-accueil" : "frame-prenom");
       if (state.prenom) { rendreAccueil(); }
       return;
@@ -1366,7 +1393,7 @@ demarrage()
         frame("frame-prenom");
       }
     } else {
-      mode("CLÉS REQUISES");
+      mode(t("modeClesKo"));
       frame("frame-cles");
     }
   });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DZ-STAR-IA — Vive l’Algérie</title>
-<script src="/vendor/tailwind.js?v=20261219"></script>
+<script src="/vendor/tailwind.js?v=20261219b"></script>
 <script>
 /* Tailwind محلي (vendor/tailwind.js) — يخدم بلا إنترنت؛ hud.css هو الاحتياط الكامل */
 tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
@@ -16,8 +16,8 @@ tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
   borderRadius: { carte:'20px' }
 } } };
 </script>
-<link rel="stylesheet" href="/hud.css?v=20261219">
-<script src="/vendor/chart.umd.min.js?v=20261219"></script>
+<link rel="stylesheet" href="/hud.css?v=20261219b">
+<script src="/vendor/chart.umd.min.js?v=20261219b"></script>
 </head>
 <body>
 <div class="fond-motif" aria-hidden="true"></div>
@@ -149,9 +149,9 @@ tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
 
   <section id="frame-question" class="frame" aria-labelledby="titre-question">
     <div class="question-heading max-w-3xl mx-auto">
-      <p class="eyebrow">FRAME 4 · TON PROJET</p>
-      <h1 id="titre-question">Quelle est votre question, <span id="prenom-affiche">ami</span> ?</h1>
-      <p class="lead">Dis-nous si tu es <strong>tordu</strong> ou <strong>fier algérien</strong>.</p>
+      <p class="eyebrow" data-i18n="qEyebrow">سؤالك · مشروعك</p>
+      <h1 id="titre-question"><span data-i18n="qTitre">واش هو سؤالك،</span> <span id="prenom-affiche">ami</span> ؟</h1>
+      <p class="lead" data-i18n="qLead">اكتب موضوعك كما تحب، والمقال يتبع لغتك وموضوعك.</p>
     </div>
     <div class="question-layout">
       <div class="card form-card question-card">
@@ -177,29 +177,29 @@ tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
         <p class="form-note">Pendant l’écriture, les deux voix reformulent ta demande et posent des questions utiles.</p>
       </div>
       <div class="card analyse-card">
-        <div class="analyse-title"><span>LA CONVERSATION PENDANT QUE TU ÉCRIS</span><button id="analyser-maintenant" type="button" title="Lancer l’analyse">↻</button></div>
-        <div id="analyse" class="analyse-lines"><p class="muted">Commence à écrire : les voix analysent ta demande.</p></div>
+        <div class="analyse-title"><span data-i18n="analyseTitre">الحوار وانت تكتب</span><button id="analyser-maintenant" type="button" title="Lancer l’analyse">↻</button></div>
+        <div id="analyse" class="analyse-lines"><p class="muted" data-i18n="analyseVide">ابدا اكتب: الصوتين يحللو طلبك.</p></div>
       </div>
     </div>
   </section>
 
   <section id="frame-mission" class="frame" aria-labelledby="titre-mission">
     <div class="mission-top max-w-none">
-      <div><p class="eyebrow">ATELIER DZ-STAR-IA</p><h1 id="titre-mission">Ton article prend vie.</h1></div>
+      <div><p class="eyebrow" data-i18n="mEyebrow">ورشة DZ-STAR-IA</p><h1 id="titre-mission" data-i18n="mTitre">مقالك يتحرك ويعيش.</h1></div>
       <button id="nouvelle-question" class="secondary" type="button" data-i18n="navQuestion">＋ سؤال جديد</button>
-      <div id="mission-status" class="status"><i class="red-dot"></i><span>EN COURS</span></div>
+      <div id="mission-status" class="status"><i class="red-dot"></i><span data-i18n="mEnCours">قيد العمل</span></div>
     </div>
     <div class="mission-grid">
       <aside class="card mission-side">
-        <h2>Le fil de l’IA</h2>
+        <h2 data-i18n="mFil">خيط العمل</h2>
         <div id="flux" class="flux" aria-live="polite"></div>
-        <h2>Plan</h2>
+        <h2 data-i18n="mPlan">الخطة</h2>
         <div id="plan" class="plan"></div>
-        <h2>Clés actives</h2>
+        <h2 data-i18n="mClesActives">المفاتيح الشغالة</h2>
         <div id="flotte" class="flotte"></div>
       </aside>
       <article class="card article-card">
-        <div id="livrable" class="livrable" dir="auto"><p class="muted">L’article apparaîtra ici, entièrement mis en page.</p></div>
+        <div id="livrable" class="livrable" dir="auto"><p class="muted" data-i18n="mArticleVide">المقال يبان هنا، مرتب كامل.</p></div>
         <div id="charts" class="charts"></div>
         <p id="data-note" class="data-note"></p>
         <div id="actions-livrable" class="actions-livrable hidden">
@@ -262,7 +262,7 @@ tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
 </main>
 
 <div id="toasts" aria-live="polite"></div>
-<div id="parole" class="parole" aria-live="polite"><span class="red-dot"></span><span id="parole-texte">Les voix de l’IA apparaîtront ici.</span></div>
+<div id="parole" class="parole" aria-live="polite"><span class="red-dot"></span><span id="parole-texte" data-i18n="paroleVide">كلام الصوتين يبان هنا.</span></div>
 
 <div id="player" class="player hidden" role="dialog" aria-modal="true" aria-label="Animation de l’article">
   <div class="player-box">
@@ -291,6 +291,6 @@ tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
     <p id="p-export-etat" class="form-note" aria-live="polite"></p>
   </div>
 </div>
-<script src="/hud.js?v=20261219"></script>
+<script src="/hud.js?v=20261219b"></script>
 </body>
 </html>

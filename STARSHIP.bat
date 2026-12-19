@@ -139,6 +139,9 @@ echo   DZ-STAR-IA pret : http://127.0.0.1:7891
 echo   Ferme cette fenetre pour arreter le serveur.
 echo  ============================================
 echo.
+rem Ferme un ancien serveur encore ouvert sur 7891, sinon le navigateur
+rem parle a l ancienne version (cles et prenom redemandes).
+for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":7891" ^| findstr "LISTENING"') do taskkill /pid %%P /f >nul 2>nul
 start "" cmd /c "timeout /t 3 >nul & start http://127.0.0.1:7891"
 ".venv\Scripts\python.exe" -m uvicorn server.main:app --host 127.0.0.1 --port 7891
 pause

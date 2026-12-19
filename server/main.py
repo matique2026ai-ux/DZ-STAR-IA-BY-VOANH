@@ -242,16 +242,24 @@ async def classer_connaissances_api(d: DemandeClassification) -> JSONResponse:
 
 @app.post("/api/cles")
 async def coller_cles(d: ColleCles) -> JSONResponse:
-    n = fleet.FLOTTE.armer_texte(d.texte)
+    try:
+        n = fleet.FLOTTE.armer_texte(d.texte)
+    except OSError as exc:
+        return JSONResponse(
+            {"erreur": "المفاتيح تقرأت بصح ما قدرتش نكتبها في حتى ملف — "
+                       f"تحقق من صلاحيات المجلد. ({exc})"},
+            status_code=500)
     if not n:
-        return JSONResponse({"erreur": "aucune clé valide trouvée (il faut "
-                             "au moins une clé sk-…)"}, status_code=400)
+        return JSONResponse({"erreur": "ما لقيت حتى مفتاح في النص الملصق — الصق مفتاح "
+                             "Agnes كامل كما هو، سطر واحد لكل مفتاح."}, status_code=400)
     await BUS.publier({"type": "systeme",
                        "texte": f"Flotte armée à chaud — {n} clé(s) collée(s) "
                        "dans le HUD et sauvegardée(s).",
                        "cles": n})
     return JSONResponse({"cles": n, "stats": fleet.FLOTTE.stats(),
-                         "armee": True})
+                         "armee": True,
+                         "sauvegardees_dans":
+                             fleet.FLOTTE.derniere_sauvegarde})
 
 
 @app.get("/api/profil")
