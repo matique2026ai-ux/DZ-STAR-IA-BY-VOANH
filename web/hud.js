@@ -43,7 +43,7 @@ const I18N = {
     prenomLabel: "اسمك", prenomBtn: "احفظ اسمي وكمل",
     allerQuestion: "روح للسؤال", questionLabel: "اكتب سؤالك ولا مشروعك هنا",
     goBtn: "✨ اصنع المقال والفيديو", animer: "▶ شغّل الأنيماسيون",
-    exportBtn: "⬇ صدّر MP4", pExport: "🎬 صدّر MP4",
+    exportBtn: "⬇ صدّر موشن غرافيك MP4", pExport: "🎬 موشن MP4",
     pdfBtn: "⬇ حمّل PDF", pdfCourt: "PDF",
     pdfPrep: "راني نجهّز في PDF تاع المقال…",
     pdfReady: "✅ PDF واجد، راهو يتحمّل.",
@@ -69,7 +69,7 @@ const I18N = {
     analyseTitre: "الحوار وانت تكتب",
     analyseVide: "ابدا اكتب: الصوتين يحللو طلبك.",
     paroleVide: "كلام الصوتين يبان هنا.",
-    mEyebrow: "ورشة DZ-STAR-IA", mTitre: "مقالك يتحرك ويعيش.",
+    mEyebrow: "ورشة Money Press", mTitre: "مقالك يتحرك ويعيش.",
     mEnCours: "قيد العمل", mFil: "خيط العمل", mPlan: "الخطة",
     mClesActives: "المفاتيح الشغالة",
     mArticleVide: "المقال يبان هنا، مرتب كامل.",
@@ -113,6 +113,39 @@ const I18N = {
     errFfmpeg: "صانع الفيديو ناقص: عاود شغّل STARSHIP وهو يثبتو وحدو.",
     questionVide: "اكتب سؤالك أولًا.",
     intro: (n) => [["F", `شكون هذا ${n}؟`], ["H", "يا ملاكي، راني نخدم. حنا جديين في الجزائر، ما تبدايش."], ["F", "انت ما تبداش. سقسيه واش يحب."], ["H", "صحيت خويا، واش تحب؟"]],
+    slogan: "حوّل سؤالك إلى مقال مصور موثق",
+    navEcole: "🎒 بحوث مدرسية",
+    accueilEcole: "🎒 بحوث مدرسية للتلاميذ — بحث مصور واجد للطباعة PDF",
+    ecoleModele: "بحث مدرسي حول: ",
+    motionTitre: "🎬 موشن غرافيك",
+    motionAide: "فيديو من صور المقال: كاميرا حية مختلفة كل مشهد، انتقالات، موسيقى. يتصنع في حاسوبك، بلا تكلفة.",
+    motionReglages: "⚙️ إعدادات الموشن غرافيك",
+    regDuree: "مدة كل مشهد (ثوانٍ)", regDureeAuto: "تلقائي حسب النص",
+    regTransition: "الانتقالات", transFondu: "ذوبان متنوع",
+    transGlissement: "انزلاق", transZoom: "زوم ودائرة", transAucune: "بلا انتقال",
+    regMouvement: "حركة الكاميرا", mvtAlterne: "متنوعة كل مشهد (الأحلى)",
+    mvtZoomAvant: "زوم دخول", mvtZoomArriere: "زوم خروج",
+    mvtPan: "بان يمين ويسار", mvtFixe: "ثابتة",
+    regPolice: "خط الترجمة", regTaille: "حجم النص",
+    taillePetite: "صغير", tailleMoyenne: "متوسط", tailleGrande: "كبير",
+    regPosition: "موضع النص", posBas: "تحت", posCentre: "الوسط", posHaut: "فوق",
+    regQualite: "الجودة", qualHaute: "عالية", qualMoyenne: "متوسطة",
+    qualLegere: "خفيفة (ملف أصغر)", regWatermark: "العلامة المائية",
+    regMusique: "الموسيقى", regVolume: "صوت الموسيقى",
+    regIntro: "بطاقة العنوان في البداية", regOutro: "بطاقة Money Press في النهاية",
+    regSauves: "الإعدادات تتحفظ وحدها وتتطبق في كل تصدير.",
+    videoIaTitre: "🤖 فيديو حقيقي بالذكاء الاصطناعي",
+    videoIaAide: "مقطع متحرك صح يولّدو Agnes من موضوع المقال وستايلو. اختياري: يثقّل على الخادم، ياخذ دقائق، وعندو تكلفة تقريبية 0.025 دولار للثانية (720P).",
+    videoIaDuree: "مدة المقطع (ثوانٍ)",
+    videoIaCout: (s, c) => `التكلفة التقريبية: ${c} دولار لـ ${s} ثوانٍ.`,
+    videoIaBtn: "🎥 ولّد فيديو حقيقي",
+    videoIaCancel: "✖ أوقف توليد الفيديو الحقيقي",
+    videoIaFile: "راني نستنى في الدور عند Agnes…",
+    videoIaEncours: (p) => `Agnes يولّد في الفيديو الحقيقي… ${p}%`,
+    videoIaTelecharge: "الفيديو كمل عند Agnes، راني نحمّل فيه…",
+    videoIaPret: (url) => `✅ الفيديو الحقيقي واجد — <a href="${url}" download>حمّلو من هنا</a>`,
+    videoIaEchec: (e) => `توليد الفيديو الحقيقي فشل: ${e}`,
+    videoIaAnnule: "توقف توليد الفيديو الحقيقي.",
   },
   fr: {
     navAtelier: "🏠 Atelier", navQuestion: "✍️ Nouvelle question",
@@ -150,7 +183,7 @@ const I18N = {
     analyseTitre: "LA CONVERSATION PENDANT QUE TU ÉCRIS",
     analyseVide: "Commence à écrire : les voix analysent ta demande.",
     paroleVide: "Les voix de l’IA apparaîtront ici.",
-    mEyebrow: "ATELIER DZ-STAR-IA", mTitre: "Ton article prend vie.",
+    mEyebrow: "ATELIER MONEY PRESS", mTitre: "Ton article prend vie.",
     mEnCours: "EN COURS", mFil: "Le fil de l’IA", mPlan: "Plan",
     mClesActives: "Clés actives",
     mArticleVide: "L’article apparaîtra ici, entièrement mis en page.",
@@ -194,6 +227,39 @@ const I18N = {
     regClesKo: "❌ Aucune clé enregistrée pour le moment.",
     questionVide: "Écris d’abord ta question.",
     intro: (n) => [["F", `C’est qui, ce ${n} ?`], ["H", "Mon ange, je travaille. On est sérieux en Algérie, ne commence pas."], ["F", "Toi, ne commence pas. Demande-lui ce qu’il veut."], ["H", "Ok frère, tu veux quoi ?"]],
+    slogan: "حوّل سؤالك إلى مقال مصور موثق",
+    navEcole: "🎒 Recherches scolaires",
+    accueilEcole: "🎒 Recherches scolaires — exposé illustré prêt à imprimer (PDF)",
+    ecoleModele: "Recherche scolaire sur : ",
+    motionTitre: "🎬 Motion graphics",
+    motionAide: "Vidéo depuis les images : caméra vivante différente à chaque scène, transitions, musique. Rendu local, gratuit.",
+    motionReglages: "⚙️ Réglages du motion graphics",
+    regDuree: "Durée par scène (s)", regDureeAuto: "Automatique selon le texte",
+    regTransition: "Transitions", transFondu: "Fondus variés",
+    transGlissement: "Glissements", transZoom: "Zoom et cercle", transAucune: "Aucune",
+    regMouvement: "Caméra", mvtAlterne: "Variée à chaque scène (le plus beau)",
+    mvtZoomAvant: "Zoom avant", mvtZoomArriere: "Zoom arrière",
+    mvtPan: "Panoramique gauche/droite", mvtFixe: "Fixe",
+    regPolice: "Police des sous-titres", regTaille: "Taille du texte",
+    taillePetite: "Petite", tailleMoyenne: "Moyenne", tailleGrande: "Grande",
+    regPosition: "Position du texte", posBas: "Bas", posCentre: "Centre", posHaut: "Haut",
+    regQualite: "Qualité", qualHaute: "Haute", qualMoyenne: "Moyenne",
+    qualLegere: "Légère (fichier plus petit)", regWatermark: "Filigrane",
+    regMusique: "Musique", regVolume: "Volume musique",
+    regIntro: "Carte de titre au début", regOutro: "Carte Money Press à la fin",
+    regSauves: "Réglages enregistrés automatiquement, appliqués à chaque export.",
+    videoIaTitre: "🤖 Vidéo réelle par IA",
+    videoIaAide: "Clip vraiment animé généré par Agnes depuis le sujet et le style. Optionnel : charge le serveur, prend des minutes, environ 0.025 $/seconde (720P).",
+    videoIaDuree: "Durée du clip (secondes)",
+    videoIaCout: (s, c) => `Coût estimé : ${c} $ pour ${s} s.`,
+    videoIaBtn: "🎥 Générer la vidéo réelle",
+    videoIaCancel: "✖ Arrêter la vidéo réelle",
+    videoIaFile: "En file chez Agnes…",
+    videoIaEncours: (p) => `Agnes génère la vidéo réelle… ${p} %`,
+    videoIaTelecharge: "Clip terminé chez Agnes, téléchargement…",
+    videoIaPret: (url) => `✅ Vidéo réelle prête — <a href="${url}" download>Télécharger</a>`,
+    videoIaEchec: (e) => `Vidéo réelle échouée : ${e}`,
+    videoIaAnnule: "Génération de la vidéo réelle arrêtée.",
   },
 };
 let langue = "ar";
@@ -220,6 +286,7 @@ function appliquerLangue(nouvelle) {
   $("#voix").textContent = t(state.voixActive ? "voixOn" : "voixOff");
   chargerVoix();
   rafraichirHistorique();
+  if (typeof majCoutVideoIA === "function" && $("#via-secondes")) majCoutVideoIA();
 }
 
 function esc(value) {
@@ -478,7 +545,7 @@ function pousserChart(chart) {
       type: chart.type === "line" ? "line" : "bar",
       data: { labels: chart.labels || [], datasets: [{
         label: chart.titre || "Valeur", data: chart.data || [],
-        borderColor: "#0b5d46", backgroundColor: "rgba(0, 98, 51, .18)", borderWidth: 2,
+        borderColor: "#5B5BD6", backgroundColor: "rgba(91, 91, 214, .16)", borderWidth: 2,
       }] },
       options: { responsive: true, plugins: { legend: { display: false } },
         scales: { x: { ticks: { color: "#707a68", maxRotation: 45 } }, y: { ticks: { color: "#707a68" }, beginAtZero: true } } },
@@ -907,6 +974,92 @@ function ecrireExport(html, classe = "") {
   }
 }
 
+// ————— إعدادات الموشن: محفوظة في المتصفح وتتبعث مع كل تصدير —————
+const MOTION_DEFAUT = { duree_scene: 0, transition: "fondu", mouvement: "alterne",
+  police: "tahoma", taille_texte: "moyenne", position_texte: "bas",
+  musique: true, volume: 35, qualite: "haute", intro: true, outro: true,
+  watermark: "Money Press" };
+function lireMotion() {
+  try { return { ...MOTION_DEFAUT,
+    ...JSON.parse(localStorage.getItem("mp-motion") || "{}") }; }
+  catch (_) { return { ...MOTION_DEFAUT }; }
+}
+function appliquerMotionUI() {
+  const r = lireMotion();
+  $("#mr-duree").value = String(r.duree_scene);
+  $("#mr-transition").value = r.transition;
+  $("#mr-mouvement").value = r.mouvement;
+  $("#mr-police").value = r.police;
+  $("#mr-taille").value = r.taille_texte;
+  $("#mr-position").value = r.position_texte;
+  $("#mr-qualite").value = r.qualite;
+  $("#mr-watermark").value = r.watermark;
+  $("#mr-musique").checked = !!r.musique;
+  $("#mr-volume").value = r.volume;
+  $("#mr-volume-val").textContent = r.volume;
+  $("#mr-intro").checked = !!r.intro;
+  $("#mr-outro").checked = !!r.outro;
+}
+function sauverMotion() {
+  const r = { duree_scene: Number($("#mr-duree").value),
+    transition: $("#mr-transition").value, mouvement: $("#mr-mouvement").value,
+    police: $("#mr-police").value, taille_texte: $("#mr-taille").value,
+    position_texte: $("#mr-position").value, qualite: $("#mr-qualite").value,
+    watermark: $("#mr-watermark").value, musique: $("#mr-musique").checked,
+    volume: Number($("#mr-volume").value), intro: $("#mr-intro").checked,
+    outro: $("#mr-outro").checked };
+  $("#mr-volume-val").textContent = r.volume;
+  try { localStorage.setItem("mp-motion", JSON.stringify(r)); } catch (_) {}
+  return r;
+}
+for (const id of ["#mr-duree", "#mr-transition", "#mr-mouvement", "#mr-police",
+  "#mr-taille", "#mr-position", "#mr-qualite", "#mr-watermark", "#mr-musique",
+  "#mr-volume", "#mr-intro", "#mr-outro"]) {
+  $(id)?.addEventListener("change", sauverMotion);
+  $(id)?.addEventListener("input", sauverMotion);
+}
+appliquerMotionUI();
+
+// ————— فيديو حقيقي Agnes: قسم وحدو، حالة واضحة، إلغاء —————
+function ecrireVideoIA(html, classe = "") {
+  const el = $("#via-etat");
+  if (el) { el.innerHTML = html; el.className = `form-note ${classe}`; }
+}
+function majCoutVideoIA() {
+  const s = Number($("#via-secondes").value || 5);
+  $("#via-cout").textContent = t("videoIaCout", s, (s * 0.025).toFixed(3));
+}
+$("#via-secondes")?.addEventListener("change", majCoutVideoIA);
+majCoutVideoIA();
+$("#video-ia-go")?.addEventListener("click", async () => {
+  if (!state.missionLivrable) { ecrireVideoIA(t("exportNoArticle"), "error"); return; }
+  ecrireVideoIA(t("videoIaFile"));
+  $("#via-barre").classList.remove("hidden");
+  $("#via-barre-fill").style.width = "3%";
+  $("#via-annuler").classList.remove("hidden");
+  $("#video-ia-go").disabled = true;
+  try {
+    const response = await fetch(`/api/mission/${state.missionLivrable}/video-ia`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ format: state.formatFilm,
+        secondes: Number($("#via-secondes").value || 5) }) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(messageErreur(data, response.status));
+  } catch (error) {
+    finVideoIA();
+    ecrireVideoIA(t("videoIaEchec", esc(error.message)), "error");
+  }
+});
+$("#via-annuler")?.addEventListener("click", async () => {
+  if (state.missionLivrable)
+    await fetch(`/api/mission/${state.missionLivrable}/video-ia`, { method: "DELETE" });
+});
+function finVideoIA() {
+  $("#via-barre").classList.add("hidden");
+  $("#via-annuler").classList.add("hidden");
+  $("#video-ia-go").disabled = false;
+}
+
 async function exporterFilm() {
   if (!state.missionLivrable) {
     ecrireExport(t("exportNoArticle"), "error");
@@ -919,7 +1072,8 @@ async function exporterFilm() {
   ecrireExport(t("exportPrep"));
   try {
     const response = await fetch(`/api/mission/${state.missionLivrable}/export`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ format: state.formatFilm }),
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ format: state.formatFilm, reglages: sauverMotion() }),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(messageErreur(data, response.status));
@@ -1092,6 +1246,16 @@ $("#nav-atelier").addEventListener("click", async () => {
 });
 const allerQuestion = () => frame(state.prenom ? "frame-question" : state.clesArmees ? "frame-prenom" : "frame-cles");
 $("#accueil-nouveau").addEventListener("click", allerQuestion);
+const allerEcole = () => {
+  allerQuestion();
+  const q = $("#question");
+  if (q && !q.value.trim()) { q.value = t("ecoleModele"); q.focus(); }
+};
+$("#nav-ecole")?.addEventListener("click", allerEcole);
+$("#accueil-ecole")?.addEventListener("click", allerEcole);
+$("#service-ecole")?.addEventListener("click", allerEcole);
+$("#service-presse")?.addEventListener("click", allerQuestion);
+$("#service-public")?.addEventListener("click", allerQuestion);
 $("#nav-reglages").addEventListener("click", () => { majReglages(); majRegCles(); frame("frame-reglages"); });
 $("#archive-search").addEventListener("input", rendreHistorique);
 $("#nav-archive").addEventListener("click", async () => { frame("frame-mission"); await rafraichirHistorique(); });
@@ -1164,6 +1328,28 @@ sources.onmessage = (event) => {
         finExport();
         ecrireExport(t("exportFailed", esc(messageErreur({ erreur: ev.erreur }))), "error");
         toast(t("exportFailed", ""), "error");
+      }
+      break;
+    case "video_ia":
+      if (ev.statut === "file") ecrireVideoIA(t("videoIaFile"));
+      else if (ev.statut === "encours") {
+        $("#via-barre").classList.remove("hidden");
+        $("#via-barre-fill").style.width = `${Math.max(3, ev.progres || 0)}%`;
+        ecrireVideoIA(t("videoIaEncours", esc(ev.progres || 0)));
+      } else if (ev.statut === "telechargement") ecrireVideoIA(t("videoIaTelecharge"));
+      else if (ev.statut === "pret") {
+        finVideoIA();
+        ecrireVideoIA(t("videoIaPret", esc(ev.film)), "success");
+        const lecteur = $("#via-lecteur");
+        lecteur.src = ev.film; lecteur.classList.remove("hidden");
+        toast(t("videoIaPret", "").replace(/<[^>]+>/g, ""), "success");
+        rafraichirHistorique(); chargerSante();
+      } else if (ev.statut === "annule") {
+        finVideoIA(); ecrireVideoIA(t("videoIaAnnule")); toast(t("videoIaAnnule"));
+      } else if (ev.statut === "echec") {
+        finVideoIA();
+        ecrireVideoIA(t("videoIaEchec", esc(messageErreur({ erreur: ev.erreur }))), "error");
+        toast(t("videoIaEchec", ""), "error");
       }
       break;
     case "erreur": log(messageErreur({ erreur: ev.texte }), "err"); toast(messageErreur({ erreur: ev.texte }), "error"); $("#mission-status span").textContent = "ERREUR"; break;
@@ -1478,4 +1664,53 @@ rafraichirHistorique();
       });
     }
   }).observe(document.getElementById("app"), { childList: true, subtree: true });
+})();
+
+// ————— Money Press: سؤال يتكتب ويتحول لمقال + بارالاكس + زر مغناطيسي —————
+(function heroVivant() {
+  const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const demo = document.querySelector(".hero-demo");
+  const tape = document.getElementById("hero-typing");
+  const questions = ["كيف بُنيت قصبة الجزائر؟", "بحث مدرسي حول دورة الماء",
+                     "Comment fonctionne un astrolabe ?", "ما سر أرز الأطلس؟"];
+  if (demo && tape) {
+    if (reduit) { tape.textContent = questions[0]; demo.classList.add("article-visible"); }
+    else {
+      let qi = 0, ci = 0, efface = false;
+      (function pas() {
+        const q = questions[qi];
+        ci += efface ? -2 : 1;
+        tape.textContent = q.slice(0, Math.max(0, ci));
+        let delai = efface ? 26 : 62;
+        if (!efface && ci >= q.length) {
+          document.getElementById("hero-demo-titre").textContent = q;
+          demo.classList.add("article-visible"); efface = true; delai = 2600;
+        } else if (efface && ci <= 0) {
+          demo.classList.remove("article-visible"); efface = false;
+          qi = (qi + 1) % questions.length; delai = 450;
+        }
+        setTimeout(pas, delai);
+      })();
+    }
+  }
+  if (reduit || !window.matchMedia("(pointer: fine)").matches) return;
+  const hero = document.querySelector(".accueil-tete");
+  hero?.addEventListener("pointermove", (event) => {
+    const r = hero.getBoundingClientRect();
+    const x = (event.clientX - r.left) / r.width - .5;
+    const y = (event.clientY - r.top) / r.height - .5;
+    hero.querySelectorAll("[data-parallax]").forEach((el) => {
+      const f = parseFloat(el.dataset.parallax) || 0;
+      el.style.translate = `${x * f}px ${y * f}px`;
+    });
+  });
+  hero?.addEventListener("pointerleave", () =>
+    hero.querySelectorAll("[data-parallax]").forEach((el) => { el.style.translate = ""; }));
+  const magnetique = document.getElementById("accueil-nouveau");
+  magnetique?.addEventListener("pointermove", (event) => {
+    const r = magnetique.getBoundingClientRect();
+    const x = event.clientX - r.left - r.width / 2, y = event.clientY - r.top - r.height / 2;
+    magnetique.style.transform = `translate(${x * .14}px, ${y * .3}px)`;
+  });
+  magnetique?.addEventListener("pointerleave", () => { magnetique.style.transform = ""; });
 })();

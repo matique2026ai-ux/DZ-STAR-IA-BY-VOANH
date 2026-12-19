@@ -3,32 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DZ-STAR-IA — Vive l’Algérie</title>
-<script src="/vendor/tailwind.js?v=20261219b"></script>
+<title>Money Press — حوّل سؤالك إلى مقال مصور موثق</title>
+<script src="/vendor/tailwind.js?v=20261219c"></script>
 <script>
 /* Tailwind محلي (vendor/tailwind.js) — يخدم بلا إنترنت؛ hud.css هو الاحتياط الكامل */
 tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
-  colors: { ivoire:'#faf5ea', carte:'#fffdf7', encre:'#16233d', emeraude:'#0b5d46',
-            emeraudevif:'#0e7c5b', or:'#c9972b', orvif:'#e3b341', terre:'#b3402a' },
-  fontFamily: { sans:['"Segoe UI"','"Noto Kufi Arabic"','Arial','sans-serif'] },
-  boxShadow: { doux:'0 6px 22px rgba(22,35,61,.08)', carte:'0 18px 45px rgba(22,35,61,.10)',
-               bouton:'0 10px 24px rgba(11,93,70,.32)' },
+  colors: { ivoire:'#FAF9F7', carte:'rgba(255,255,255,.62)', encre:'#1B1B2F', indigo:'#5B5BD6',
+            indigovif:'#7C6CF0', violet:'#8C7AE6', violetvif:'#A78BFA', terre:'#B42318' },
+  fontFamily: { sans:['Tajawal','"Segoe UI"','"Noto Kufi Arabic"','Arial','sans-serif'], titre:['Cairo','Tajawal','Arial','sans-serif'] },
+  boxShadow: { doux:'0 6px 22px rgba(43,42,114,.10)', carte:'0 18px 45px rgba(43,42,114,.14)',
+               bouton:'0 10px 24px rgba(91,91,214,.38)' },
   borderRadius: { carte:'20px' }
 } } };
 </script>
-<link rel="stylesheet" href="/hud.css?v=20261219b">
-<script src="/vendor/chart.umd.min.js?v=20261219b"></script>
+<link rel="stylesheet" href="/hud.css?v=20261219c">
+<script src="/vendor/chart.umd.min.js?v=20261219c"></script>
 </head>
 <body>
-<div class="fond-motif" aria-hidden="true"></div>
+<div class="fond-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="topbar">
   <div class="brand">
     <img src="/assets/drapeau-algerie.svg" alt="Drapeau algérien" class="brand-flag">
-    <div><strong>DZ<span>STAR</span>IA</strong><small>la mémoire algérienne</small></div>
+    <div><strong>Money <span>Press</span></strong><small>حوّل سؤالك إلى مقال مصور موثق</small></div>
   </div>
   <nav class="nav-options" aria-label="Options du tableau de bord">
     <button id="nav-atelier" type="button" data-i18n="navAtelier">🏠 الورشة</button>
     <button id="nav-question" type="button" data-i18n="navQuestion">✍️ سؤال جديد</button>
+    <button id="nav-ecole" type="button" data-i18n="navEcole">🎒 بحوث مدرسية</button>
     <button id="nav-archive" type="button"><span data-i18n="navArchive">📚 مقالاتي (الأرشيف)</span> <span id="archive-count" class="nav-count">0</span></button>
     <button id="nav-prenom" type="button" data-i18n="navPrenom">👤 الاسم</button>
     <button id="nav-connaissances" type="button"><span data-i18n="navKb">🧠 المعرفة</span> <span id="kb-count" class="nav-count">0</span></button>
@@ -47,7 +48,40 @@ tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
     <div class="accueil-tete shadow-carte">
       <h1 id="titre-accueil">مرحبا</h1>
       <p class="lead" id="accueil-sous"></p>
+      <p class="lead slogan" data-i18n="slogan">حوّل سؤالك إلى مقال مصور موثق</p>
       <button id="accueil-nouveau" class="primary big shadow-bouton hover:-translate-y-0.5 active:scale-[.98] transition-transform" type="button" data-i18n="accueilNouveau">✍️ سؤال جديد — اصنع مقال وفيديو</button>
+      <button id="accueil-ecole" class="secondary big" type="button" data-i18n="accueilEcole">🎒 بحوث مدرسية للتلاميذ — بحث مصور واجد للطباعة PDF</button>
+      <div class="hero-chips" aria-hidden="true">
+        <span class="glass-chip" data-parallax="14">📰 مقال موثق</span>
+        <span class="glass-chip" data-parallax="-10">🎬 موشن غرافيك</span>
+        <span class="glass-chip" data-parallax="8">⬇ PDF قابل للطباعة</span>
+        <span class="glass-chip" data-parallax="-14">🤖 فيديو حقيقي</span>
+      </div>
+      <div class="hero-demo glass" aria-hidden="true">
+        <div class="hero-demo-q"><span id="hero-typing"></span><i class="curseur"></i></div>
+        <div class="hero-demo-article">
+          <strong id="hero-demo-titre">كيف بُنيت قصبة الجزائر؟</strong>
+          <span class="hero-demo-lignes"><i></i><i></i><i></i></span>
+          <span class="hero-demo-badges"><b>14 مصدراً</b><b>MP4</b><b>PDF</b></span>
+        </div>
+      </div>
+      <div class="pages-flottantes" aria-hidden="true">
+        <i class="page-verre p1" data-parallax="18"></i><i class="page-verre p2" data-parallax="-12"></i><i class="page-verre p3" data-parallax="10"></i>
+      </div>
+    </div>
+    <div class="services-grid" aria-label="خدماتنا">
+      <button class="service-card glass vedette" id="service-ecole" type="button">
+        <strong>🎒 بحوث مدرسية للتلاميذ</strong>
+        <span>بحث موثق ومبسط للتلميذ والولي، مصور وواجد للطباعة.</span>
+        <b>PDF قابل للطباعة</b></button>
+      <button class="service-card glass" id="service-presse" type="button">
+        <strong>📰 للصحفيين</strong>
+        <span>مقال موثق بالمصادر، صور بالستايل اللي تختارو، وفيديو.</span>
+        <b>مقال + MP4 + PDF</b></button>
+      <button class="service-card glass" id="service-public" type="button">
+        <strong>🌍 للجمهور العام</strong>
+        <span>اسأل بأي لغة، والمقال يتبع لغتك وموضوعك.</span>
+        <b>عربية · Français · English</b></button>
     </div>
     <div class="stats-grid" id="accueil-stats"></div>
     <div class="accueil-grid">
@@ -101,7 +135,7 @@ tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
     <div class="welcome">
       <img src="/assets/drapeau-algerie-anime.gif" alt="Drapeau algérien animé" class="welcome-flag">
       <i class="red-dot large"></i>
-      <p class="eyebrow">DZ-STAR-IA · PRODUCTION RÉELLE</p>
+      <p class="eyebrow">Money Press · حوّل سؤالك إلى مقال مصور موثق</p>
       <h1 id="titre-cles">Vive l’Algérie,<br><em>la mecque de la résistance !</em></h1>
       <p class="lead" data-i18n="keysLead">قبل ما تبدا، حط مفاتيح Agnes هنا. يبقاو محفوظين في حاسوبك برك، ما يخرجوش منو.</p>
     </div>
@@ -186,7 +220,7 @@ tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
 
   <section id="frame-mission" class="frame" aria-labelledby="titre-mission">
     <div class="mission-top max-w-none">
-      <div><p class="eyebrow" data-i18n="mEyebrow">ورشة DZ-STAR-IA</p><h1 id="titre-mission" data-i18n="mTitre">مقالك يتحرك ويعيش.</h1></div>
+      <div><p class="eyebrow" data-i18n="mEyebrow">ورشة Money Press</p><h1 id="titre-mission" data-i18n="mTitre">مقالك يتحرك ويعيش.</h1></div>
       <button id="nouvelle-question" class="secondary" type="button" data-i18n="navQuestion">＋ سؤال جديد</button>
       <div id="mission-status" class="status"><i class="red-dot"></i><span data-i18n="mEnCours">قيد العمل</span></div>
     </div>
@@ -205,16 +239,104 @@ tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
         <p id="data-note" class="data-note"></p>
         <div id="actions-livrable" class="actions-livrable hidden">
           <button id="animer" class="secondary" type="button" data-i18n="animer">▶ شغّل الأنيماسيون</button>
-          <button id="export-mp4" class="secondary" type="button" data-i18n="exportBtn">⬇ صدّر MP4</button>
           <button id="export-pdf" class="secondary" type="button" data-i18n="pdfBtn">⬇ حمّل PDF</button>
           <div class="format-buttons" aria-label="Format de l’export">
             <button id="format-portrait" class="active" type="button" data-i18n="formatPortrait">📱 عمودي للهاتف 9:16</button>
             <button id="format-paysage" type="button" data-i18n="formatPaysage">🖥 أفقي للشاشة 16:9</button>
             <button id="format-carre" type="button" data-i18n="formatCarre">⬛ مربع 1:1</button>
           </div>
-          <div id="export-barre" class="export-barre hidden"><i id="export-barre-fill"></i></div>
-          <p id="export-etat" class="form-note"></p>
-          <button id="export-annuler" class="secondary hidden" type="button" data-i18n="exportCancel">✖ أوقف صنع الفيديو</button>
+
+          <section class="video-section" aria-labelledby="titre-motion">
+            <h3 id="titre-motion" data-i18n="motionTitre">🎬 موشن غرافيك</h3>
+            <p class="form-note" data-i18n="motionAide">فيديو من صور المقال: كاميرا حية مختلفة كل مشهد، انتقالات، موسيقى. يتصنع في حاسوبك، بلا تكلفة.</p>
+            <details id="motion-reglages" class="memory-block">
+              <summary data-i18n="motionReglages">⚙️ إعدادات الموشن غرافيك</summary>
+              <div class="reglages-grille">
+                <label><span data-i18n="regDuree">مدة كل مشهد</span>
+                  <select id="mr-duree">
+                    <option value="0" data-i18n="regDureeAuto">تلقائي حسب النص</option>
+                    <option value="3">3</option><option value="4">4</option>
+                    <option value="5">5</option><option value="6">6</option>
+                    <option value="8">8</option><option value="10">10</option>
+                  </select></label>
+                <label><span data-i18n="regTransition">الانتقالات</span>
+                  <select id="mr-transition">
+                    <option value="fondu" data-i18n="transFondu">ذوبان متنوع</option>
+                    <option value="glissement" data-i18n="transGlissement">انزلاق</option>
+                    <option value="zoom" data-i18n="transZoom">زوم ودائرة</option>
+                    <option value="aucune" data-i18n="transAucune">بلا انتقال</option>
+                  </select></label>
+                <label><span data-i18n="regMouvement">حركة الكاميرا</span>
+                  <select id="mr-mouvement">
+                    <option value="alterne" data-i18n="mvtAlterne">متنوعة كل مشهد (الأحلى)</option>
+                    <option value="zoom_avant" data-i18n="mvtZoomAvant">زوم دخول</option>
+                    <option value="zoom_arriere" data-i18n="mvtZoomArriere">زوم خروج</option>
+                    <option value="panoramique" data-i18n="mvtPan">بان يمين ويسار</option>
+                    <option value="fixe" data-i18n="mvtFixe">ثابتة</option>
+                  </select></label>
+                <label><span data-i18n="regPolice">خط الترجمة</span>
+                  <select id="mr-police">
+                    <option value="tahoma">Tahoma</option>
+                    <option value="arial">Arial</option>
+                    <option value="segoe">Segoe UI</option>
+                    <option value="noto">Noto Arabic</option>
+                  </select></label>
+                <label><span data-i18n="regTaille">حجم النص</span>
+                  <select id="mr-taille">
+                    <option value="petite" data-i18n="taillePetite">صغير</option>
+                    <option value="moyenne" data-i18n="tailleMoyenne">متوسط</option>
+                    <option value="grande" data-i18n="tailleGrande">كبير</option>
+                  </select></label>
+                <label><span data-i18n="regPosition">موضع النص</span>
+                  <select id="mr-position">
+                    <option value="bas" data-i18n="posBas">تحت</option>
+                    <option value="centre" data-i18n="posCentre">الوسط</option>
+                    <option value="haut" data-i18n="posHaut">فوق</option>
+                  </select></label>
+                <label><span data-i18n="regQualite">الجودة</span>
+                  <select id="mr-qualite">
+                    <option value="haute" data-i18n="qualHaute">عالية</option>
+                    <option value="moyenne" data-i18n="qualMoyenne">متوسطة</option>
+                    <option value="legere" data-i18n="qualLegere">خفيفة (ملف أصغر)</option>
+                  </select></label>
+                <label><span data-i18n="regWatermark">العلامة المائية</span>
+                  <input id="mr-watermark" type="text" maxlength="40" value="Money Press"></label>
+                <label class="reg-case"><input id="mr-musique" type="checkbox" checked>
+                  <span data-i18n="regMusique">الموسيقى</span></label>
+                <label><span data-i18n="regVolume">صوت الموسيقى</span>
+                  <input id="mr-volume" type="range" min="0" max="100" step="5" value="35">
+                  <output id="mr-volume-val">35</output></label>
+                <label class="reg-case"><input id="mr-intro" type="checkbox" checked>
+                  <span data-i18n="regIntro">بطاقة العنوان في البداية</span></label>
+                <label class="reg-case"><input id="mr-outro" type="checkbox" checked>
+                  <span data-i18n="regOutro">بطاقة Money Press في النهاية</span></label>
+              </div>
+              <p class="form-note" data-i18n="regSauves">الإعدادات تتحفظ وحدها وتتطبق في كل تصدير.</p>
+            </details>
+            <button id="export-mp4" class="secondary" type="button" data-i18n="exportBtn">⬇ صدّر موشن غرافيك MP4</button>
+            <div id="export-barre" class="export-barre hidden"><i id="export-barre-fill"></i></div>
+            <p id="export-etat" class="form-note"></p>
+            <button id="export-annuler" class="secondary hidden" type="button" data-i18n="exportCancel">✖ أوقف صنع الفيديو</button>
+          </section>
+
+          <section class="video-section video-ia" aria-labelledby="titre-video-ia">
+            <h3 id="titre-video-ia" data-i18n="videoIaTitre">🤖 فيديو حقيقي بالذكاء الاصطناعي</h3>
+            <p class="form-note" data-i18n="videoIaAide">مقطع متحرك صح يولّدو Agnes من موضوع المقال وستايلو. اختياري: يثقّل على الخادم، ياخذ دقائق، وعندو تكلفة تقريبية 0.025 دولار للثانية (720P).</p>
+            <div class="reglages-grille">
+              <label><span data-i18n="videoIaDuree">مدة المقطع (ثوانٍ)</span>
+                <select id="via-secondes">
+                  <option value="4">4</option><option value="5" selected>5</option>
+                  <option value="6">6</option><option value="8">8</option>
+                  <option value="10">10</option><option value="12">12</option>
+                </select></label>
+              <p class="form-note" id="via-cout"></p>
+            </div>
+            <button id="video-ia-go" class="secondary" type="button" data-i18n="videoIaBtn">🎥 ولّد فيديو حقيقي</button>
+            <div id="via-barre" class="export-barre hidden"><i id="via-barre-fill"></i></div>
+            <p id="via-etat" class="form-note" aria-live="polite"></p>
+            <button id="via-annuler" class="secondary hidden" type="button" data-i18n="videoIaCancel">✖ أوقف توليد الفيديو الحقيقي</button>
+            <video id="via-lecteur" class="via-lecteur hidden" controls playsinline></video>
+          </section>
         </div>
         <details id="memoire-bloc" class="memory-block hidden">
           <summary>Enrichir la mémoire « qu’est-ce qu’un vrai Algérien ? »</summary>
@@ -292,6 +414,6 @@ tailwind.config = { corePlugins: { preflight: false }, theme: { extend: {
     <p id="p-export-etat" class="form-note" aria-live="polite"></p>
   </div>
 </div>
-<script src="/hud.js?v=20261219b"></script>
+<script src="/hud.js?v=20261219c"></script>
 </body>
 </html>

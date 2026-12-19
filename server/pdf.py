@@ -11,11 +11,11 @@ from pathlib import Path
 
 from . import fleet
 
-VERT = (11, 61, 46)
-VERT_CLAIR = (232, 245, 238)
-OR = (198, 154, 58)
-ENCRE = (26, 32, 30)
-GRIS = (92, 104, 100)
+INDIGO = (44, 42, 114)
+INDIGO_CLAIR = (239, 237, 251)
+VIOLET = (140, 122, 230)
+ENCRE = (27, 27, 47)
+GRIS = (110, 110, 133)
 
 # (régulier, gras) — Arial/Segoe portent l'arabe ET le latin sous Windows.
 POLICES = [
@@ -234,23 +234,23 @@ def generer_pdf(entree: dict) -> bytes:
         pdf.set_y(pdf.get_y() + h + 4)
 
     # — couverture : bandeau, titre, date, question, première image —
-    pdf.set_fill_color(*VERT)
+    pdf.set_fill_color(*INDIGO)
     pdf.rect(0, 0, pdf.w, 26, style="F")
-    pdf.set_fill_color(*OR)
+    pdf.set_fill_color(*VIOLET)
     pdf.rect(0, 26, pdf.w, 1.6, style="F")
     pdf.set_y(8)
     pdf.set_font("article", "B", 15)
     pdf.set_text_color(255, 255, 255)
     pdf.cell(0, 9, "DZ-STAR-IA", align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_y(36)
-    ecrire(titre, 24, gras=True, hauteur=11, couleur=VERT)
+    ecrire(titre, 24, gras=True, hauteur=11, couleur=INDIGO)
     pdf.ln(2)
     ecrire(_date_lisible(entree.get("date", ""), arabe), 11, couleur=GRIS)
     question = (entree.get("question") or "").strip()
     if question and question != titre:
         pdf.ln(3)
         y = pdf.get_y()
-        pdf.set_fill_color(*VERT_CLAIR)
+        pdf.set_fill_color(*INDIGO_CLAIR)
         etiquette = "السؤال: " if arabe else "Question : "
         pdf.set_font("article", "", 11)
         lignes = pdf.multi_cell(largeur - 8, 6.5, etiquette + question,
@@ -280,8 +280,8 @@ def generer_pdf(entree: dict) -> bytes:
             if pdf.get_y() > pdf.h - 45:
                 pdf.add_page()
             pdf.ln(4)
-            ecrire(contenu, 16, gras=True, hauteur=8, couleur=VERT)
-            pdf.set_draw_color(*OR)
+            ecrire(contenu, 16, gras=True, hauteur=8, couleur=INDIGO)
+            pdf.set_draw_color(*VIOLET)
             pdf.set_line_width(0.7)
             y = pdf.get_y() + 1
             if arabe:
@@ -292,7 +292,7 @@ def generer_pdf(entree: dict) -> bytes:
             pdf.set_y(y + 4)
         elif type_ == "titre3":
             pdf.ln(3)
-            ecrire(contenu, 13, gras=True, hauteur=7, couleur=VERT)
+            ecrire(contenu, 13, gras=True, hauteur=7, couleur=INDIGO)
             pdf.ln(1)
         elif type_ == "liste":
             puce = "•  " if not arabe else "  •"
@@ -310,7 +310,7 @@ def generer_pdf(entree: dict) -> bytes:
     if restantes:
         pdf.ln(2)
         ecrire("معرض الصور" if arabe else "Galerie d’images", 16,
-               gras=True, hauteur=8, couleur=VERT)
+               gras=True, hauteur=8, couleur=INDIGO)
         pdf.ln(2)
         for relatif in restantes[:9]:
             image(relatif)
@@ -321,7 +321,7 @@ def generer_pdf(entree: dict) -> bytes:
             pdf.add_page()
         pdf.ln(4)
         ecrire("المصادر" if arabe else "Sources", 16, gras=True,
-               hauteur=8, couleur=VERT)
+               hauteur=8, couleur=INDIGO)
         pdf.ln(2)
         for i, source in enumerate(sources, 1):
             texte = f"{i}. {source['titre']}"

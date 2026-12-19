@@ -16,10 +16,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import (agents, fleet, leecher, maitre, medias, memoire, pdf, rendu,
-               scenes, styles)
+               scenes, styles, video_ia)
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-app = FastAPI(title="DZ-STAR-IA")
+app = FastAPI(title="Money Press")
 
 MISSIONS: dict[int, maitre.Mission] = {}
 TACHES: dict[int, asyncio.Task] = {}
@@ -91,6 +91,12 @@ class ModifieQuestion(BaseModel):
 
 class DemandeExport(BaseModel):
     format: str = "portrait"
+    reglages: dict = {}
+
+
+class DemandeVideoIA(BaseModel):
+    format: str = "portrait"
+    secondes: int = 5
 
 
 class DemandeReecriture(BaseModel):
@@ -506,7 +512,8 @@ async def exporter_film(mid: int, d: DemandeExport) -> JSONResponse:
 
     async def travail() -> None:
         try:
-            film = await rendu.exporter(manifest, mid, d.format, BUS.publier)
+            film = await rendu.exporter(manifest, mid, d.format, BUS.publier,
+                                        d.reglages, titre)
             nom = rendu.nom_film(titre, d.format)
             _enregistrer_export(mid, d.format, nom)
             await BUS.publier({"type": "export", "mission": mid,
@@ -574,6 +581,72 @@ async def film(mid: int, format: str = "portrait") -> FileResponse:
                              "d'abord"}, status_code=404)
     return FileResponse(chemin, media_type="video/mp4",
                         filename=rendu.nom_film(_titre_mission(mid), format))
+
+
+# ————— فيديو حقيقي بالذكاء الاصطناعي (Agnes Video، اختياري) —————
+@app.post("/api/mission/{mid}/video-ia")
+async def generer_video_ia(mid: int, d: DemandeVideoIA) -> JSONResponse:
+    if d.format not in rendu.FORMATS:
+        return JSONResponse({"erreur": "format inconnu"}, status_code=400)
+    if not fleet.FLOTTE.cles:
+        return JSONResponse({"erreur": "aucune clé Agnes armée"},
+                            status_code=503)
+    entree = next((e for e in maitre.charger_archive()
+                   if e.get("id") == mid), None)
+    mission = MISSIONS.get(mid)
+    if not entree and not (mission and mission.article):
+        return JSONResponse({"erreur": "article introuvable"},
+                            status_code=404)
+    titre = _titre_mission(mid)
+    question = (mission.question if mission else entree.get("question", ""))
+    article = (mission.article if mission else entree.get("article", ""))
+    style_cle = (mission.style_image if mission
+                 else entree.get("style_image", ""))
+    style_label = styles.directive(style_cle)
+    secondes = video_ia.normaliser_secondes(d.secondes)
+    prompt = video_ia.prompt_video(titre, question, article, style_label)
+    destination = fleet.MEDIA / f"mission_{mid}" / "video_ia.mp4"
+
+    async def travail() -> None:
+        try:
+            await video_ia.generer(prompt, d.format, secondes, destination,
+                                   BUS.publier, mid)
+            nom = rendu.nom_film(titre + "-video-ia", d.format)
+            _enregistrer_export(mid, "video-ia", nom)
+            await BUS.publier({"type": "video_ia", "mission": mid,
+                               "statut": "pret", "progres": 100, "nom": nom,
+                               "film": f"/api/mission/{mid}/film-ia"})
+        except asyncio.CancelledError:
+            await BUS.publier({"type": "video_ia", "mission": mid,
+                               "statut": "annule"})
+            raise
+        except Exception as exc:  # noqa: BLE001 — jamais silencieux
+            await BUS.publier({"type": "video_ia", "mission": mid,
+                               "statut": "echec", "erreur": str(exc)[:300]})
+
+    TACHES[("video-ia", mid)] = asyncio.create_task(travail())
+    return JSONResponse({"ok": True, "secondes": secondes,
+                         "cout_estime": video_ia.cout_estime(secondes)})
+
+
+@app.delete("/api/mission/{mid}/video-ia")
+async def annuler_video_ia(mid: int) -> JSONResponse:
+    tache = TACHES.get(("video-ia", mid))
+    if tache and not tache.done():
+        tache.cancel()
+        return JSONResponse({"ok": True, "annule": True})
+    return JSONResponse({"ok": True, "annule": False})
+
+
+@app.get("/api/mission/{mid}/film-ia")
+async def film_ia(mid: int) -> FileResponse:
+    chemin = fleet.MEDIA / f"mission_{mid}" / "video_ia.mp4"
+    if not chemin.exists():
+        return JSONResponse({"erreur": "vidéo IA non générée"},
+                            status_code=404)
+    return FileResponse(chemin, media_type="video/mp4",
+                        filename=rendu.nom_film(
+                            _titre_mission(mid) + "-video-ia", "portrait"))
 
 
 @app.get("/api/mission/{mid}/pdf")
