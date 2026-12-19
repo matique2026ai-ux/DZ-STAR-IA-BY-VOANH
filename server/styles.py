@@ -198,6 +198,39 @@ def directive(style: str) -> str:
     return STYLES[normaliser(style)][3]
 
 
+# Styles dont le look EST l'ancien rendu par défaut : pas d'interdiction.
+_STYLES_LOOK_HISTORIQUE = {"illustration", "traditionnel"}
+
+
+def prompt_image(style: str, sujet: str, theme: str = "") -> str:
+    """Prompt d'image où le style choisi GOUVERNE, en tête et répété.
+
+    Avant : le prompt commençait par « Editorial illustration… warm
+    light » et le style n'arrivait qu'en suffixe faible — tous les
+    styles ressortaient en illustration éditoriale chaude, le look
+    historique. Ici le style est l'instruction première, le sujet
+    vient après, et l'ancien look est explicitement interdit quand
+    ce n'est pas le style choisi.
+    """
+    cle = normaliser(style)
+    d = STYLES[cle][3]
+    interdit = ""
+    if cle not in _STYLES_LOOK_HISTORIQUE:
+        interdit = (" STRICTLY FORBIDDEN: editorial magazine illustration, "
+                    "generic warm illustration look, flat vector clip-art — "
+                    "the chosen style above must be unmistakable.")
+    theme_txt = f" Visual theme: {theme[:100]}." if theme else ""
+    return (
+        f"MANDATORY IMAGE STYLE — the ENTIRE image must be rendered as: {d}. "
+        f"Every element, character, background, light and colour follows "
+        f"this style and no other. "
+        f"Subject: {sujet[:180]}.{theme_txt} "
+        f"Elegant composition, respectful fully-clothed people if any, "
+        f"no text, no watermark.{interdit} "
+        f"Reminder, style above all: {d}."
+    )
+
+
 def catalogue() -> list[dict]:
     """Pour le sélecteur de l'interface : groupes + styles cherchables."""
     return [

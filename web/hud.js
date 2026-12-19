@@ -88,7 +88,7 @@ const I18N = {
     dernierVideo: "🎬 آخر فيديو", telecharger: "حمّلو",
     aucunArticle: "ما كان حتى مقال بعد. اضغط «سؤال جديد» واصنع أول مقال.",
     articleLangueLabel: "لغة المقال:", langueAuto: "حسب السؤال",
-    styleLabel: "ستايل الصور:", styleSearch: "ابحث على ستايل… (أنمي، سينمائي، مائي…)",
+    styleLabel: "ستايل الصور:", styleChoisi: (n) => `🎨 الستايل المختار: ${n} — الصور تخرج بهاد الستايل.`, styleSearch: "ابحث على ستايل… (أنمي، سينمائي، مائي…)",
     archiveSearch: "ابحث في مقالاتك…",
     formatCarre: "⬛ مربع 1:1", exportCancel: "✖ أوقف صنع الفيديو",
     exportCancelled: "توقف صنع الفيديو.",
@@ -169,7 +169,7 @@ const I18N = {
     dernierVideo: "🎬 Dernière vidéo", telecharger: "Télécharger",
     aucunArticle: "Aucun article pour le moment. Clique « Nouvelle question ».",
     articleLangueLabel: "Langue de l’article :", langueAuto: "Selon la question",
-    styleLabel: "Style des images :", styleSearch: "Chercher un style… (anime, cinéma, aquarelle…)",
+    styleLabel: "Style des images :", styleChoisi: (n) => `🎨 Style choisi : ${n} — les images sortiront dans ce style.`, styleSearch: "Chercher un style… (anime, cinéma, aquarelle…)",
     archiveSearch: "Chercher dans tes articles…",
     formatCarre: "⬛ Carré 1:1", exportCancel: "✖ Arrêter le rendu",
     exportCancelled: "Rendu vidéo arrêté.",
@@ -594,7 +594,9 @@ $("#historique").addEventListener("click", async (event) => {
   if (action === "pdf") { telechargerPdf(id); return; }
   if (action === "relancer") {
     reinitialiserMission(); frame("frame-mission");
-    await fetch(`/api/historique/${id}/relancer`, { method: "POST" });
+    await fetch(`/api/historique/${id}/relancer`, { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ style: state.styleImage }) });
     return;
   }
   if (action === "reecrire") {
@@ -738,6 +740,11 @@ async function lancer() {
     $("#prenom-etat").className = "form-note error";
     return;
   }
+  const styleVisible = $("#style-image")?.value;
+  if (styleVisible) {
+    state.styleImage = styleVisible;
+    try { localStorage.setItem("dz-style", state.styleImage); } catch (_) {}
+  }
   clearTimeout(state.analyseTimer);
   arreterParole();
   reinitialiserMission();
@@ -765,7 +772,7 @@ async function lancer() {
 async function reecrire(id, consignes) {
   reinitialiserMission(); frame("frame-mission");
   const response = await fetch(`/api/mission/${id}/reecrire`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ consignes }),
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ consignes, style: state.styleImage }),
   });
   const data = await response.json();
   if (!response.ok) log(data.erreur || "Réécriture refusée", "err");
@@ -1244,6 +1251,8 @@ function remplirStyles() {
       .map(([g, opts]) => `<optgroup label="${esc(g)}">${opts.join("")}</optgroup>`).join("");
     select.value = state.styleImage;
   }
+  const choisi = $("#style-choisi");
+  if (choisi) choisi.textContent = t("styleChoisi", styleLabel(state.styleImage));
 }
 function majSegmented() {
   const marquer = (id, valeur) => $$(`${id} button`).forEach((b) =>
@@ -1288,9 +1297,11 @@ brancherSegmented("#reg-voix", (v) => {
 for (const [selectId, searchId] of [["#style-image", "#style-search"], ["#reg-style", "#reg-style-search"]]) {
   $(searchId)?.addEventListener("input", remplirStyles);
   $(selectId)?.addEventListener("change", (event) => {
+    if (!event.target.value) return;
     state.styleImage = event.target.value;
     try { localStorage.setItem("dz-style", state.styleImage); } catch (_) {}
     remplirStyles();
+    toast(t("styleChoisi", styleLabel(state.styleImage)), "success");
   });
 }
 $("#reg-cles-btn")?.addEventListener("click", () => frame("frame-cles"));

@@ -376,17 +376,24 @@ async def historique_supprimer(mid: int) -> JSONResponse:
     return JSONResponse({"ok": True, "restantes": len(reste)})
 
 
+class DemandeRelance(BaseModel):
+    style: str = ""   # style actuellement choisi dans le sélecteur, s'il y en a un
+
+
 @app.post("/api/historique/{mid}/relancer")
-async def historique_relancer(mid: int) -> JSONResponse:
+async def historique_relancer(mid: int, d: DemandeRelance | None = None) -> JSONResponse:
     entree = next((e for e in maitre.charger_archive() if e.get("id") == mid), {})
     question = entree.get("question", "")
     if not question.strip():
         return JSONResponse({"erreur": "mission inconnue ou question vide"},
                             status_code=404)
+    # Le style choisi MAINTENANT dans le sélecteur prime sur l'ancien :
+    # changer de style puis relancer doit produire le nouveau style.
+    style = (d.style if d and d.style else "") or entree.get("style_image", "")
     return await creer_mission(DemandeMission(
         question=question, prenom=entree.get("prenom", ""),
         langue=entree.get("langue") or "auto",
-        style=entree.get("style_image", "")))
+        style=style))
 
 
 # ————— missions —————

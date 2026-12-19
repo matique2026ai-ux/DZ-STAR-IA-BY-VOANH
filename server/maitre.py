@@ -421,12 +421,9 @@ class Maitre:
         for index in range(10):
             nom = f"image_{index + 1:02d}"
             sujet = mission.question if index == 0 else sections[(index - 1) % len(sections)]["titre"]
-            prompt = (
-                f"Editorial illustration for the article about: {mission.question[:180]}. "
-                f"Visual theme: {sujet[:100]}. Elegant composition, warm light, "
-                "respectful contemporary people, fully clothed, no text, no watermark."
-            )
-            taches.append((nom, fleet.FLOTTE.image(f"{prompt}. Style: {styles.directive(mission.style_image)}.", dossier / f"{nom}.png")))
+            prompt = styles.prompt_image(mission.style_image,
+                                         mission.question, sujet)
+            taches.append((nom, fleet.FLOTTE.image(prompt, dossier / f"{nom}.png")))
         resultats = await asyncio.gather(*(tache[1] for tache in taches), return_exceptions=True)
         for (nom, _), resultat in zip(taches, resultats):
             if resultat and not isinstance(resultat, Exception):

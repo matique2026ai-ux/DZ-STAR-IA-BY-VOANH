@@ -81,6 +81,42 @@ class StylesImagesTest(unittest.TestCase):
         self.assertEqual(styles.normaliser("nimporte"), styles.STYLE_DEFAUT)
         self.assertEqual(styles.normaliser("troisd"), "pixar3d")  # alias
 
+    def test_prompt_style_gouverne_en_tete(self):
+        # Aria 2026-12-19 : style choisi, images restées dans l'ancien
+        # look. Le prompt doit ouvrir sur le style, interdire l'ancien
+        # rendu, et différer franchement d'un style à l'autre.
+        anime = styles.prompt_image("anime", "la mer", "les vagues")
+        photo = styles.prompt_image("realiste", "la mer", "les vagues")
+        self.assertNotEqual(anime, photo)
+        for prompt, cle in ((anime, "anime"), (photo, "realiste")):
+            self.assertTrue(prompt.startswith("MANDATORY IMAGE STYLE"))
+            self.assertIn(styles.directive(cle), prompt)
+            self.assertIn("STRICTLY FORBIDDEN: editorial magazine "
+                          "illustration", prompt)
+            self.assertNotIn("Editorial illustration for the article",
+                             prompt)
+            self.assertNotIn("warm light", prompt)
+
+    def test_prompt_look_historique_sans_interdiction(self):
+        prompt = styles.prompt_image("illustration", "la mer")
+        self.assertNotIn("STRICTLY FORBIDDEN", prompt)
+        self.assertIn(styles.directive("illustration"), prompt)
+
+    def test_aller_retour_style_mission_archive(self):
+        m = maitre.Mission(7, "موضوع", style_image="aquarelle")
+        sauve = {}
+        vrai_charger, vrai_sauver = maitre.charger_archive, maitre.sauver_archive
+        maitre.charger_archive = lambda: []
+        maitre.sauver_archive = lambda entrees: sauve.update(entrees=entrees)
+        try:
+            maitre.archiver(m)
+        finally:
+            maitre.charger_archive, maitre.sauver_archive = vrai_charger, vrai_sauver
+        entree = sauve["entrees"][0]
+        self.assertEqual(entree["style_image"], "aquarelle")
+        self.assertEqual(styles.normaliser(entree["style_image"]),
+                         "aquarelle")
+
     def test_traditionnel_option_pas_defaut(self):
         self.assertIn("traditionnel", styles.STYLES)
         self.assertNotEqual(styles.STYLE_DEFAUT, "traditionnel")
