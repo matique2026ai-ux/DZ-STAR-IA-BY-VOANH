@@ -340,3 +340,10 @@ html[data-theme="nuit"] .histo-actions button { background: var(--vert-clair); }
   .section-heading { align-items: start; flex-direction: column; }
   .nav-options button { white-space: nowrap; }
 }
+
+#p-export-etat { color: #fff; text-align: center; }
+#p-export-etat a { color: var(--or); font-weight: 700; }
+
+/* Étiquettes arabes d'abord, français en secondaire */
+.nav-options button small, .actions-livrable button small, #nouvelle-question small, .mission-side h2 small { opacity: .65; font-size: .72em; font-weight: 400; }
+#nav-archive { border-color: var(--or); font-weight: 700; }

@@ -334,7 +334,10 @@ async def _lancer_mission(question: str, consignes: str = "",
         return JSONResponse({"erreur": "aucune clé API armée : colle tes "
                              "clés dans le cadre « Clés API Agnes », ou "
                              "remplis cles.json"}, status_code=503)
-    _COMPTEUR += 1
+    # Après un redémarrage, ne jamais réutiliser l'id d'une mission
+    # archivée : la nouvelle mission écraserait l'ancienne dans l'archive.
+    _COMPTEUR = max([_COMPTEUR] + [e.get("id", 0)
+                                   for e in maitre.charger_archive()]) + 1
     mid = _COMPTEUR
     mission = maitre.Mission(mid, question.strip(), consignes, ancien_article,
                              prenom)

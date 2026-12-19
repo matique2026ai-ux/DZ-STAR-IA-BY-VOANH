@@ -522,7 +522,7 @@ class Maitre:
         mission.statut = "livrée"
         archiver(mission)
         await self._publier(mission, {
-            "type": "livre", "titre": titre, "article": mission.article, "charts": mission.charts,
+            "type": "livre", "id": mission.id, "titre": titre, "article": mission.article, "charts": mission.charts,
             "donnees": mission.donnees, "data_note": mission.data_note, "images": mission.images,
             "manifest": mission.manifest, "duree": round(time.monotonic() - mission.t0, 1),
         })

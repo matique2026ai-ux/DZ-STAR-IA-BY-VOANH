@@ -17,10 +17,90 @@ const state = {
   enParole: false,
   analyseTimer: null,
   analyseSequence: 0,
+  archiveCount: 0,
 };
 const decors = new Map();
 let voixH = null;
 let voixF = null;
+
+
+// ————— langue de l'interface : العربية (défaut) / Français, mémorisée —————
+const I18N = {
+  ar: {
+    navAtelier: "🏠 الورشة", navQuestion: "✍️ سؤال جديد",
+    navArchive: "📚 مقالاتي (الأرشيف)", navPrenom: "👤 الاسم",
+    navKb: "🧠 المعرفة", navMedias: "📰 الوسائط",
+    keysLead: "قبل ما تبدا، حط مفاتيح Agnes هنا. يبقاو محفوظين في حاسوبك برك، ما يخرجوش منو.",
+    keysBtn: "احفظ المفاتيح وكمل",
+    prenomLead: "واش اسمك؟ نكتبوه مرة وحدة ويتحفظ، ما نعاودوش نسقسيوك كل مرة.",
+    prenomLabel: "اسمك", prenomBtn: "احفظ اسمي وكمل",
+    allerQuestion: "روح للسؤال", questionLabel: "اكتب سؤالك ولا مشروعك هنا",
+    goBtn: "اصنع مقالي الجزائري", animer: "▶ شغّل الأنيماسيون",
+    exportBtn: "⬇ صدّر MP4", pExport: "🎬 صدّر MP4",
+    formatPortrait: "📱 عمودي للهاتف 9:16", formatPaysage: "🖥 أفقي للشاشة 16:9",
+    archiveHelp: "اضغط 📖 قدام أي مقال باش يرجع يظهر هنا، تقراه وتشغّل الأنيماسيون وتصدّرو MP4.",
+    archiveEmpty: "ما كان حتى مقال محفوظ بعد.",
+    exportNoArticle: "ما نقدرش نصدّر: ما كان حتى مقال مفتوح. افتح مقال من «مقالاتي» لفوق وعاود.",
+    exportNoScene: "ما نقدرش نصدّر: هاد المقال ما عندوش أنيماسيون. عاود شغّلو من «مقالاتي».",
+    exportPrep: "راني نجهّز في فيديو MP4… استنى شوية.",
+    exportLaunched: (n) => `بدا صنع الفيديو MP4: ${n} مشهد…`,
+    exportFailed: (e) => `التصدير فشل: ${e}`,
+    exportProgress: (f, t) => `راني نصنع في الفيديو MP4: المشهد ${f} من ${t}…`,
+    exportReady: (url) => `✅ الفيديو MP4 واجد — <a href="${url}" download>حمّلو من هنا</a>`,
+    prenomSaved: (n) => `الاسم محفوظ: ${n} — ما نعاودوش نسقسيوك.`,
+    prenomChange: (n) => `الاسم المحفوظ: ${n}. بدّلو هنا إذا حبيت.`,
+    articleReopened: (id) => `المقال رقم ${id} رجع من مقالاتي.`,
+    voixOn: "🔊 الصوت: شغّال", voixOff: "🔇 الصوت: ساكت",
+    vive: (n) => n ? `${n}، تحيا الجزائر!` : "تحيا الجزائر!",
+    intro: (n) => [["F", `شكون هذا ${n}؟`], ["H", "يا ملاكي، راني نخدم. حنا جديين في الجزائر، ما تبدايش."], ["F", "انت ما تبداش. سقسيه واش يحب."], ["H", "صحيت خويا، واش تحب؟"]],
+  },
+  fr: {
+    navAtelier: "🏠 Atelier", navQuestion: "✍️ Nouvelle question",
+    navArchive: "📚 Mes articles (Archive)", navPrenom: "👤 Prénom",
+    navKb: "🧠 Connaissances", navMedias: "📰 Médias",
+    keysLead: "Avant de commencer, ajoute tes clés API Agnes. Elles resteront sur ta machine.",
+    keysBtn: "VALIDER MES CLÉS",
+    prenomLead: "Comment l’IA doit-elle t’appeler ? Écrit une fois, il sera mémorisé.",
+    prenomLabel: "Ton prénom", prenomBtn: "VALIDER MON PRÉNOM",
+    allerQuestion: "ALLER À MA QUESTION", questionLabel: "Ta question ou ton projet",
+    goBtn: "CRÉER MON ARTICLE ALGÉRIEN", animer: "▶ ANIMER L’ÉMISSION",
+    exportBtn: "⬇ EXPORTER EN MP4", pExport: "🎬 MP4",
+    formatPortrait: "📱 Portrait TikTok 9:16", formatPaysage: "🖥 Paysage 16:9",
+    archiveHelp: "Clique 📖 devant un article pour le rouvrir ici, le lire, l’animer et l’exporter en MP4.",
+    archiveEmpty: "Aucune mission archivée.",
+    exportNoArticle: "Export impossible : aucun article livré n’est ouvert. Ouvre un article depuis l’Archive, puis réessaie.",
+    exportNoScene: "Export impossible : cet article n’a pas d’animation (aucune scène). Relance la mission depuis l’Archive.",
+    exportPrep: "Préparation du rendu MP4…",
+    exportLaunched: (n) => `Rendu MP4 lancé : ${n} scène(s)…`,
+    exportFailed: (e) => `Export échoué : ${e}`,
+    exportProgress: (f, t) => `Rendu MP4 : scène ${f}/${t}…`,
+    exportReady: (url) => `✅ Film MP4 prêt — <a href="${url}" download>Télécharger le MP4</a>`,
+    prenomSaved: (n) => `Prénom mémorisé : ${n}.`,
+    prenomChange: (n) => `Prénom mémorisé : ${n}. Change-le ici si tu veux.`,
+    articleReopened: (id) => `Article n°${id} rouvert depuis l’archive.`,
+    voixOn: "🔊 Voix : ON", voixOff: "🔇 Voix : OFF",
+    vive: (n) => n ? `${n}, vive l’Algérie !` : "Vive l’Algérie !",
+    intro: (n) => [["F", `C’est qui, ce ${n} ?`], ["H", "Mon ange, je travaille. On est sérieux en Algérie, ne commence pas."], ["F", "Toi, ne commence pas. Demande-lui ce qu’il veut."], ["H", "Ok frère, tu veux quoi ?"]],
+  },
+};
+let langue = "ar";
+try { langue = localStorage.getItem("dz-lang") || "ar"; } catch (_) {}
+if (!I18N[langue]) langue = "ar";
+const t = (cle, ...args) => {
+  const valeur = I18N[langue][cle] ?? I18N.fr[cle] ?? cle;
+  return typeof valeur === "function" ? valeur(...args) : valeur;
+};
+function appliquerLangue(nouvelle) {
+  langue = I18N[nouvelle] ? nouvelle : "ar";
+  try { localStorage.setItem("dz-lang", langue); } catch (_) {}
+  document.documentElement.lang = langue;
+  document.documentElement.dir = langue === "ar" ? "rtl" : "ltr";
+  $$("[data-i18n]").forEach((element) => { element.textContent = t(element.dataset.i18n); });
+  $("#nav-lang").textContent = langue === "ar" ? "Français" : "العربية";
+  $("#voix").textContent = t(state.voixActive ? "voixOn" : "voixOff");
+  chargerVoix();
+  rafraichirHistorique();
+}
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[char]));
@@ -49,10 +129,35 @@ function log(texte, classe = "") {
   while ($("#flux").children.length > 80) $("#flux").lastChild.remove();
 }
 
+// Les phrases fixes des deux voix (serveur) traduites quand la langue
+// choisie est l'arabe : les voix parlent la langue de l'utilisatrice.
+const PHRASES_VOIX_AR = [
+  [/^(.+), je prépare un article algérien pour ta question\.$/, (m) => `${m[1]}، راني نحضّر لك مقال جزائري على سؤالك.`],
+  [/^Le plan est prêt : (\d+) sections\. Je lance la recherche des sources\.$/, (m) => `الخطة واجدة: ${m[1]} أقسام. راني نبدا نبحث على المصادر.`],
+  [/^Je rassemble des documents algériens et internationaux/, () => "راني نجمع وثائق جزائرية وعالمية باش نتحقق من المراجع."],
+  [/^(\d+) documents sont réunis/, (m) => `تجمعت ${m[1]} وثيقة والمصادر ترتبت. راني نتحقق واش نقدرو نوثقو قبل الكتابة.`],
+  [/^L’écriture est terminée : (\d+) sections\./, (m) => `الكتابة كملت: ${m[1]} أقسام. درك نعاود نقرا كلش.`],
+  [/^La relecture est faite\. (\d+) section/, (m) => `المراجعة كملت. ${m[1]} قسم تعاود للوضوح والمصادر.`],
+  [/^Dix illustrations algériennes ont été demandées[^.]*\. (\d+) image/, (m) => `طلبنا عشر صور جزائرية. ${m[1]} صورة واجدة.`],
+  [/^J’assemble l’article/, () => "راني نجمع المقال مع التنسيق والصور والمصادر تاعو."],
+  [/^L’article « (.+) » est livré\./, (m) => `المقال «${m[1]}» واجد. تحفظ في مقالاتي والأنيماسيون تاعو جاهزة.`],
+  [/^Une erreur a interrompu la mission : (.+)$/, (m) => `غلطة وقفت المهمة: ${m[1]}`],
+];
+function traduireVoix(texte) {
+  if (langue !== "ar" || !texte) return texte;
+  for (const [motif, rendre] of PHRASES_VOIX_AR) {
+    const m = String(texte).match(motif);
+    if (m) return rendre(m);
+  }
+  return texte;
+}
+const langueParole = (texte) => /[\u0600-\u06FF]/.test(texte || "") ? "ar-DZ" : "fr-FR";
+
 function chargerVoix() {
   if (!("speechSynthesis" in window)) return;
-  const françaises = speechSynthesis.getVoices().filter((voice) => voice.lang.startsWith("fr"));
-  const toutes = françaises.length ? françaises : speechSynthesis.getVoices();
+  const prefixe = langue === "ar" ? "ar" : "fr";
+  const choisies = speechSynthesis.getVoices().filter((voice) => voice.lang.toLowerCase().startsWith(prefixe));
+  const toutes = choisies.length ? choisies : speechSynthesis.getVoices();
   const hommes = toutes.filter((voice) => /paul|thomas|henri|nicolas|daniel|jerome|male|homme/i.test(voice.name));
   const femmes = toutes.filter((voice) => /virginie|amelie|amélie|audrey|julie|marie|celine|céline|female|femme/i.test(voice.name));
   voixH = hommes[0] || toutes[0] || null;
@@ -66,7 +171,7 @@ if ("speechSynthesis" in window) {
 
 function parler(texte, voix = "H") {
   if (!state.voixActive || !("speechSynthesis" in window) || !texte || state.enLecture) return;
-  state.fileTTS.push({ texte: String(texte).slice(0, 500), voix });
+  state.fileTTS.push({ texte: String(traduireVoix(texte)).slice(0, 500), voix });
   if (state.fileTTS.length > 4) state.fileTTS = state.fileTTS.slice(-3);
   viderFileTTS();
 }
@@ -76,7 +181,7 @@ function viderFileTTS() {
   const { texte, voix } = state.fileTTS.shift();
   state.enParole = true;
   const utterance = new SpeechSynthesisUtterance(texte);
-  utterance.lang = "fr-FR";
+  utterance.lang = langueParole(texte);
   utterance.rate = 1.04;
   const voice = voix === "F" ? voixF : voixH;
   if (voice) utterance.voice = voice;
@@ -94,7 +199,8 @@ function arreterParole() {
 }
 
 function paroleAffichee(voix, texte) {
-  $("#parole-texte").textContent = `${voix === "F" ? "IA femme" : "IA homme"} : ${texte}`;
+  const qui = langue === "ar" ? (voix === "F" ? "الصوت النسائي" : "الصوت الرجالي") : (voix === "F" ? "IA femme" : "IA homme");
+  $("#parole-texte").textContent = `${qui} : ${traduireVoix(texte)}`;
 }
 
 function dialogue(voix, texte, cible = "#dialogue-intro") {
@@ -107,9 +213,9 @@ function dialogue(voix, texte, cible = "#dialogue-intro") {
   bubble.className = "bubble";
   const speaker = document.createElement("span");
   speaker.className = "speaker";
-  speaker.textContent = voix === "F" ? "IA femme" : "IA homme";
+  speaker.textContent = langue === "ar" ? (voix === "F" ? "الصوت النسائي" : "الصوت الرجالي") : (voix === "F" ? "IA femme" : "IA homme");
   const content = document.createElement("span");
-  content.textContent = texte;
+  content.textContent = traduireVoix(texte);
   bubble.append(speaker, content);
   ligne.append(avatar, bubble);
   $(cible).appendChild(ligne);
@@ -228,7 +334,11 @@ function afficherArticle(mission) {
   (mission.charts || []).forEach(pousserChart);
   $("#data-note").textContent = mission.data_note || "";
   state.manifest = mission.manifest || [];
-  state.missionLivrable = mission.id || state.missionLivrable;
+  // L'événement « livre » porte l'id dans `mission` (et `id`) ; une entrée
+  // d'archive le porte dans `id`. Sans cet id, l'export MP4 ne sait pas
+  // quelle mission rendre.
+  state.missionLivrable = mission.id ?? mission.mission ?? state.missionLivrable;
+  state.mission = state.missionLivrable;
   $("#actions-livrable").classList.remove("hidden");
   $("#memoire-bloc").classList.remove("hidden");
   $("#reecriture").classList.remove("hidden");
@@ -241,6 +351,8 @@ async function rafraichirHistorique() {
   try {
     const response = await fetch("/api/historique");
     const liste = await response.json();
+    state.archiveCount = liste.length;
+    $("#archive-count").textContent = liste.length;
     $("#historique").innerHTML = liste.map((entry) => `
       <div class="histo" data-id="${entry.id}">
         <span class="histo-q" title="${esc(entry.question)}">#${entry.id} — ${esc((entry.titre || entry.question).slice(0, 42))}</span>
@@ -250,9 +362,11 @@ async function rafraichirHistorique() {
           <button data-a="reecrire" type="button" title="Réécrire">♻</button>
           <button data-a="supprimer" type="button" title="Supprimer">🗑</button>
         </span>
-      </div>`).join("") || '<p class="muted">Aucune mission archivée.</p>';
+      </div>`).join("") || `<p class="muted">${esc(t("archiveEmpty"))}</p>`;
+    return liste;
   } catch (_) {
     $("#historique").innerHTML = '<p class="muted">Archive indisponible.</p>';
+    return [];
   }
 }
 
@@ -262,8 +376,18 @@ $("#historique").addEventListener("click", async (event) => {
   const id = Number(button.closest(".histo").dataset.id);
   const action = button.dataset.a;
   if (action === "voir") {
-    const mission = await (await fetch(`/api/historique/${id}`)).json();
-    if (mission.article) { frame("frame-mission"); afficherArticle(mission); }
+    frame("frame-mission");
+    try {
+      const response = await fetch(`/api/historique/${id}`);
+      const mission = await response.json();
+      if (!response.ok) throw new Error(mission.erreur || "Article introuvable dans l’archive.");
+      if (!mission.article) throw new Error("Cet article archivé n’a pas de texte livré.");
+      afficherArticle(mission);
+      log(t("articleReopened", id), "sys");
+    } catch (error) {
+      $("#livrable").innerHTML = `<p class="muted">${esc(error.message)}</p>`;
+      log(error.message, "err");
+    }
     return;
   }
   if (action === "relancer") {
@@ -284,7 +408,7 @@ $("#historique").addEventListener("click", async (event) => {
 
 async function armer() {
   const texte = $("#cles").value.trim();
-  if (!texte && state.clesArmees) { frame("frame-prenom"); return; }
+  if (!texte && state.clesArmees) { frame(state.prenom ? "frame-question" : "frame-prenom"); return; }
   if (!texte) {
     $("#cles-etat").textContent = "Colle au moins une clé commençant par sk-.";
     $("#cles-etat").className = "form-note error";
@@ -300,7 +424,7 @@ async function armer() {
     $("#cles-etat").textContent = `${data.cles} clé(s) enregistrée(s) localement. La production réelle commencera avec la mission.`;
     $("#cles-etat").className = "form-note success";
     await delai(450);
-    frame("frame-prenom");
+    frame(state.prenom ? "frame-question" : "frame-prenom");
   } catch (error) {
     $("#cles-etat").textContent = error.message;
     $("#cles-etat").className = "form-note error";
@@ -321,12 +445,15 @@ async function validerPrenom() {
     const response = await fetch("/api/profil", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prenom }) });
     const data = await response.json();
     if (!response.ok) throw new Error(data.erreur || "Prénom refusé");
+    const premiereFois = !state.prenomSauve;
     state.prenom = data.prenom;
     state.prenomSauve = data.prenom;
+    try { localStorage.setItem("dz-prenom", data.prenom); } catch (_) {}
     $("#prenom").value = data.prenom;
     $("#prenom-affiche").textContent = state.prenom;
     $("#prenom-etat").textContent = "Prénom enregistré localement.";
     $("#prenom-etat").className = "form-note success";
+    if (!premiereFois) { frame("frame-question"); return; }
     $("#dialogue-intro").innerHTML = "";
     frame("frame-dialogue");
     await jouerIntroduction();
@@ -339,13 +466,8 @@ async function validerPrenom() {
 }
 
 async function jouerIntroduction() {
-  const prenom = state.prenom || "ami";
-  const répliques = [
-    ["F", `C’est qui, ce ${prenom} ?`],
-    ["H", "Mon ange, je travaille. On est sérieux en Algérie, ne commence pas."],
-    ["F", "Toi, ne commence pas. Demande-lui ce qu’il veut."],
-    ["H", "Ok frère, tu veux quoi ?"],
-  ];
+  const prenom = state.prenom || (langue === "ar" ? "خويا" : "ami");
+  const répliques = t("intro", prenom);
   for (const [voix, texte] of répliques) {
     dialogue(voix, texte);
     parler(texte, voix);
@@ -402,7 +524,7 @@ async function lancer() {
   if (!state.clesArmees) { frame("frame-cles"); return; }
   if (!state.prenom) {
     frame("frame-prenom");
-    $("#prenom-etat").textContent = "Valide un nouveau prénom pour lancer la mission.";
+    $("#prenom-etat").textContent = "Valide ton prénom pour lancer la mission.";
     $("#prenom-etat").className = "form-note error";
     return;
   }
@@ -508,7 +630,7 @@ function lireScene() {
   };
   if (state.voixActive && "speechSynthesis" in window) {
     const utterance = new SpeechSynthesisUtterance(scene.texte || "");
-    utterance.lang = "fr-FR";
+    utterance.lang = langueParole(scene.texte || "");
     utterance.rate = 1.04;
     const voice = scene.voix === "F" ? voixF : voixH;
     if (voice) utterance.voice = voice;
@@ -553,13 +675,34 @@ $("#p-paysage").addEventListener("click", async () => { state.formatFilm = "pays
 $("#format-portrait").addEventListener("click", () => { state.formatFilm = "portrait"; appliquerFormat(); });
 $("#format-paysage").addEventListener("click", () => { state.formatFilm = "paysage"; appliquerFormat(); });
 
+function ecrireExport(html, classe = "") {
+  // Le statut doit se voir dans l'article ET dans le lecteur ouvert.
+  for (const cible of ["#export-etat", "#p-export-etat"]) {
+    const element = $(cible);
+    if (element) { element.innerHTML = html; element.className = `form-note ${classe}`; }
+  }
+}
+
 async function exporterFilm() {
-  if (!state.manifest.length || !state.missionLivrable) return;
-  const response = await fetch(`/api/mission/${state.missionLivrable}/export`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ format: state.formatFilm }),
-  });
-  const data = await response.json();
-  $("#export-etat").textContent = response.ok ? "Rendu MP4 lancé…" : `Export refusé : ${data.erreur || "erreur"}`;
+  if (!state.missionLivrable) {
+    ecrireExport(t("exportNoArticle"), "error");
+    return;
+  }
+  if (!state.manifest.length) {
+    ecrireExport(t("exportNoScene"), "error");
+    return;
+  }
+  ecrireExport(t("exportPrep"));
+  try {
+    const response = await fetch(`/api/mission/${state.missionLivrable}/export`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ format: state.formatFilm }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.erreur || `le serveur a répondu ${response.status}`);
+    ecrireExport(t("exportLaunched", esc(data.scenes ?? state.manifest.length)));
+  } catch (error) {
+    ecrireExport(t("exportFailed", esc(error.message)), "error");
+  }
 }
 $("#export-mp4").addEventListener("click", exporterFilm);
 $("#p-export").addEventListener("click", exporterFilm);
@@ -676,7 +819,20 @@ function appliquerTheme(theme) {
   $("#theme").textContent = theme === "nuit" ? "☀️" : "🌙";
 }
 
-$("#nav-atelier").addEventListener("click", () => frame(state.mission ? "frame-mission" : state.prenom ? "frame-question" : state.clesArmees ? "frame-prenom" : "frame-cles"));
+$("#nav-atelier").addEventListener("click", async () => {
+  await rafraichirHistorique();
+  frame(state.mission || state.archiveCount ? "frame-mission" : state.prenom ? "frame-question" : state.clesArmees ? "frame-prenom" : "frame-cles");
+});
+$("#nav-archive").addEventListener("click", async () => { frame("frame-mission"); await rafraichirHistorique(); });
+$("#nav-prenom").addEventListener("click", () => {
+  $("#prenom").value = state.prenomSauve || state.prenom || "";
+  $("#prenom-etat").textContent = state.prenomSauve ? t("prenomChange", state.prenomSauve) : "";
+  $("#prenom-etat").className = "form-note success";
+  frame("frame-prenom");
+});
+const allerQuestion = () => frame(state.prenom ? "frame-question" : state.clesArmees ? "frame-prenom" : "frame-cles");
+$("#nouvelle-question").addEventListener("click", allerQuestion);
+$("#nav-question").addEventListener("click", allerQuestion);
 $("#nav-connaissances").addEventListener("click", async () => { frame("frame-connaissances"); await chargerConnaissances(); });
 $("#nav-medias").addEventListener("click", async () => { frame("frame-medias"); await chargerMedias(); });
 $("#kb-actualiser").addEventListener("click", chargerConnaissances);
@@ -684,6 +840,7 @@ $("#kb-classifier").addEventListener("click", classerConnaissances);
 $("#kb-category").addEventListener("change", chargerConnaissances);
 $("#kb-search").addEventListener("keydown", (event) => { if (event.key === "Enter") chargerConnaissances(); });
 $("#tester-medias").addEventListener("click", testerMedias);
+$("#nav-lang").addEventListener("click", () => appliquerLangue(langue === "ar" ? "fr" : "ar"));
 $("#theme").addEventListener("click", () => appliquerTheme(document.documentElement.dataset.theme === "nuit" ? "lumiere" : "nuit"));
 
 const sources = new EventSource("/api/events");
@@ -720,9 +877,9 @@ sources.onmessage = (event) => {
       log(`★ Article terminé en ${ev.duree} s`, "sys"); afficherArticle(ev); rafraichirHistorique(); break;
     case "memoire": log(`Mémoire enrichie : ${ev.total} observation(s)`, "sys"); break;
     case "export":
-      if (ev.statut === "encours") $("#export-etat").textContent = `Rendu MP4 (${ev.format}) : scène ${ev.fait}/${ev.total}…`;
-      else if (ev.statut === "pret") $("#export-etat").innerHTML = `✅ Film ${esc(ev.format)} prêt — <a href="${esc(ev.film)}" download>Télécharger</a>`;
-      else if (ev.statut === "echec") $("#export-etat").textContent = `Export échoué : ${ev.erreur}`;
+      if (ev.statut === "encours") ecrireExport(t("exportProgress", esc(ev.fait), esc(ev.total)));
+      else if (ev.statut === "pret") ecrireExport(t("exportReady", esc(ev.film)), "success");
+      else if (ev.statut === "echec") ecrireExport(t("exportFailed", esc(ev.erreur)), "error");
       break;
     case "erreur": log(ev.texte, "err"); $("#mission-status span").textContent = "ERREUR"; break;
   }
@@ -737,20 +894,21 @@ $("#question").addEventListener("input", questionSaisie);
 $("#analyser-maintenant").addEventListener("click", analyserBrouillon);
 $("#voix").addEventListener("click", () => {
   state.voixActive = !state.voixActive;
-  $("#voix").textContent = state.voixActive ? "🔊 Voix : ON" : "🔇 Voix : OFF";
+  $("#voix").textContent = t(state.voixActive ? "voixOn" : "voixOff");
   if (!state.voixActive) arreterParole();
 });
 
 let themeInitial = "nuit";
 try { themeInitial = localStorage.getItem("dz-theme") || "nuit"; } catch (_) {}
 appliquerTheme(themeInitial);
+appliquerLangue(langue);
 rafraichirStats();
 
 document.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button || !state.voixActive || !("speechSynthesis" in window)) return;
   if (button.id === "voix" && !state.voixActive) return;
-  const texte = state.prenom ? `${state.prenom}, vive l’Algérie !` : "Vive l’Algérie !";
+  const texte = t("vive", state.prenom);
   state.fileTTS.unshift({ texte, voix: "F" });
   if (state.fileTTS.length > 5) state.fileTTS = state.fileTTS.slice(0, 5);
   viderFileTTS();
@@ -758,16 +916,23 @@ document.addEventListener("click", (event) => {
 
 Promise.all([fetch("/api/flotte").then((response) => response.json()), fetch("/api/profil").then((response) => response.json())])
   .then(([flotte, profil]) => {
-    state.prenomSauve = profil.prenom || "";
-    state.prenom = "";
-    $("#prenom").value = "";
-    $("#prenom").placeholder = state.prenomSauve ? "Nouveau prénom pour cette session" : "Ex. : Amine";
-    $("#prenom-affiche").textContent = "ami";
+    let prenomLocal = "";
+    try { prenomLocal = localStorage.getItem("dz-prenom") || ""; } catch (_) {}
+    state.prenomSauve = profil.prenom || prenomLocal;
+    state.prenom = state.prenomSauve;
+    $("#prenom").value = state.prenom;
+    $("#prenom").placeholder = "Ex. : Amine";
+    $("#prenom-affiche").textContent = state.prenom || "ami";
     if (flotte.armee) {
       afficherFlotte(flotte.cles);
-      $("#prenom-etat").textContent = "Clés mémorisées. Valide un nouveau prénom ; l’ancien ne sera pas utilisé pour la voix.";
-      $("#prenom-etat").className = "form-note success";
-      frame("frame-prenom");
+      if (state.prenom) {
+        // Prénom déjà mémorisé : on ne le redemande pas à chaque lancement.
+        $("#prenom-etat").textContent = t("prenomSaved", state.prenom);
+        $("#prenom-etat").className = "form-note success";
+        frame("frame-question");
+      } else {
+        frame("frame-prenom");
+      }
     } else {
       mode("CLÉS REQUISES");
       frame("frame-cles");

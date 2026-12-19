@@ -15,9 +15,13 @@
     <div><strong>DZ<span>STAR</span>IA</strong><small>la mémoire algérienne</small></div>
   </div>
   <nav class="nav-options" aria-label="Options du tableau de bord">
-    <button id="nav-atelier" type="button">Atelier</button>
-    <button id="nav-connaissances" type="button">Connaissances <span id="kb-count" class="nav-count">0</span></button>
-    <button id="nav-medias" type="button">Médias</button>
+    <button id="nav-atelier" type="button" data-i18n="navAtelier">🏠 الورشة</button>
+    <button id="nav-question" type="button" data-i18n="navQuestion">✍️ سؤال جديد</button>
+    <button id="nav-archive" type="button"><span data-i18n="navArchive">📚 مقالاتي (الأرشيف)</span> <span id="archive-count" class="nav-count">0</span></button>
+    <button id="nav-prenom" type="button" data-i18n="navPrenom">👤 الاسم</button>
+    <button id="nav-connaissances" type="button"><span data-i18n="navKb">🧠 المعرفة</span> <span id="kb-count" class="nav-count">0</span></button>
+    <button id="nav-medias" type="button" data-i18n="navMedias">📰 الوسائط</button>
+    <button id="nav-lang" type="button" title="Langue / اللغة">Français</button>
     <button id="theme" type="button" title="Changer de thème">🌙</button>
   </nav>
   <div id="mode" class="status"><i class="red-dot"></i><span>EN ATTENTE</span></div>
@@ -32,12 +36,12 @@
       <i class="red-dot large"></i>
       <p class="eyebrow">DZ-STAR-IA · PRODUCTION RÉELLE</p>
       <h1 id="titre-cles">Vive l’Algérie,<br><em>la mecque de la résistance !</em></h1>
-      <p class="lead">Avant de commencer, ajoute tes clés API Agnes.<br>Elles resteront sur ta machine.</p>
+      <p class="lead" data-i18n="keysLead">قبل ما تبدا، حط مفاتيح Agnes هنا. يبقاو محفوظين في حاسوبك برك، ما يخرجوش منو.</p>
     </div>
     <div class="card form-card">
       <label for="cles">Clés API Agnes</label>
       <textarea id="cles" rows="6" placeholder="Colle ici tes clés, une par ligne&#10;sk-…&#10;ou label|rpm|sk-…"></textarea>
-      <button id="armer" class="primary" type="button">VALIDER MES CLÉS</button>
+      <button id="armer" class="primary" type="button" data-i18n="keysBtn">احفظ المفاتيح وكمل</button>
       <p id="cles-etat" class="form-note" aria-live="polite"></p>
       <details class="tutorial">
         <summary>Tutoriel : obtenir une clé API Agnes gratuite avec un compte Gmail</summary>
@@ -57,12 +61,12 @@
       <i class="red-dot large"></i>
       <p class="eyebrow">BIENVENUE CHEZ TOI</p>
       <h1 id="titre-prenom">Comment l’IA doit-elle<br><em>t’appeler ?</em></h1>
-      <p class="lead">Ta voix et ton prénom resteront dans ce navigateur et ton dossier local.</p>
+      <p class="lead" data-i18n="prenomLead">واش اسمك؟ نكتبوه مرة وحدة ويتحفظ، ما نعاودوش نسقسيوك كل مرة.</p>
     </div>
     <div class="card form-card narrow">
-      <label for="prenom">Ton prénom</label>
+      <label for="prenom" data-i18n="prenomLabel">اسمك</label>
       <input id="prenom" type="text" maxlength="40" autocomplete="given-name" placeholder="Ex. : Amine">
-      <button id="valider-prenom" class="primary" type="button">VALIDER MON PRÉNOM</button>
+      <button id="valider-prenom" class="primary" type="button" data-i18n="prenomBtn">احفظ اسمي وكمل</button>
       <p id="prenom-etat" class="form-note" aria-live="polite"></p>
     </div>
   </section>
@@ -72,7 +76,7 @@
       <p class="eyebrow">FRAME 3 · LA RENCONTRE</p>
       <h1 id="titre-dialogue">On est sérieux en Algérie.</h1>
       <div id="dialogue-intro" class="dialogue-lines" aria-live="polite"></div>
-      <button id="aller-question" class="primary" type="button">ALLER À MA QUESTION</button>
+      <button id="aller-question" class="primary" type="button" data-i18n="allerQuestion">روح للسؤال</button>
     </div>
   </section>
 
@@ -84,10 +88,10 @@
     </div>
     <div class="question-layout">
       <div class="card form-card question-card">
-        <label for="question">Ta question ou ton projet</label>
+        <label for="question" data-i18n="questionLabel">اكتب سؤالك ولا مشروعك هنا</label>
         <textarea id="question" rows="9" placeholder="Écris ta demande exacte… plus tu donnes de contexte, plus l’article sera précis."></textarea>
         <div class="question-actions">
-          <button id="go" class="primary" type="button">CRÉER MON ARTICLE ALGÉRIEN</button>
+          <button id="go" class="primary" type="button" data-i18n="goBtn">اصنع مقالي الجزائري</button>
           <span id="compteur-texte">0 caractère</span>
         </div>
         <p class="form-note">Pendant l’écriture, les deux voix reformulent ta demande et posent des questions utiles.</p>
@@ -102,6 +106,7 @@
   <section id="frame-mission" class="frame" aria-labelledby="titre-mission">
     <div class="mission-top">
       <div><p class="eyebrow">ATELIER DZ-STAR-IA</p><h1 id="titre-mission">Ton article prend vie.</h1></div>
+      <button id="nouvelle-question" class="secondary" type="button" data-i18n="navQuestion">＋ سؤال جديد</button>
       <div id="mission-status" class="status"><i class="red-dot"></i><span>EN COURS</span></div>
     </div>
     <div class="mission-grid">
@@ -114,15 +119,15 @@
         <div id="flotte" class="flotte"></div>
       </aside>
       <article class="card article-card">
-        <div id="livrable" class="livrable"><p class="muted">L’article apparaîtra ici, entièrement mis en page.</p></div>
+        <div id="livrable" class="livrable" dir="auto"><p class="muted">L’article apparaîtra ici, entièrement mis en page.</p></div>
         <div id="charts" class="charts"></div>
         <p id="data-note" class="data-note"></p>
         <div id="actions-livrable" class="actions-livrable hidden">
-          <button id="animer" class="secondary" type="button">▶ ANIMER L’ÉMISSION</button>
-          <button id="export-mp4" class="secondary" type="button">⬇ EXPORTER EN MP4</button>
+          <button id="animer" class="secondary" type="button" data-i18n="animer">▶ شغّل الأنيماسيون</button>
+          <button id="export-mp4" class="secondary" type="button" data-i18n="exportBtn">⬇ صدّر MP4</button>
           <div class="format-buttons" aria-label="Format de l’export">
-            <button id="format-portrait" class="active" type="button">📱 Portrait TikTok 9:16</button>
-            <button id="format-paysage" type="button">🖥 Paysage 16:9</button>
+            <button id="format-portrait" class="active" type="button" data-i18n="formatPortrait">📱 عمودي للهاتف 9:16</button>
+            <button id="format-paysage" type="button" data-i18n="formatPaysage">🖥 أفقي للشاشة 16:9</button>
           </div>
           <p id="export-etat" class="form-note"></p>
         </div>
@@ -140,7 +145,7 @@
         </details>
       </article>
       <aside class="card mission-side">
-        <h2>Archive</h2>
+        <h2 data-i18n="navArchive">📚 مقالاتي (الأرشيف)</h2><p class="muted" data-i18n="archiveHelp">اضغط 📖 قدام أي مقال باش يرجع يظهر هنا، تقراه وتشغّل الأنيماسيون وتصدّرو MP4.</p>
         <div id="historique" class="historique"></div>
       </aside>
     </div>
@@ -193,9 +198,10 @@
       <span id="p-compteur">0 / 0</span>
       <button id="p-portrait" class="active" type="button" title="Portrait TikTok">📱</button>
       <button id="p-paysage" type="button" title="Paysage">🖥</button>
-      <button id="p-export" type="button" title="Exporter en MP4">🎬 MP4</button>
+      <button id="p-export" type="button" data-i18n="pExport">🎬 صدّر MP4</button>
       <button id="p-fermer" type="button" title="Fermer">✕</button>
     </div>
+    <p id="p-export-etat" class="form-note" aria-live="polite"></p>
   </div>
 </div>
 <script src="/hud.js"></script>
