@@ -58,7 +58,7 @@ if errorlevel 1 (
 
 echo [*] Dossier d'installation : %CD%
 echo [*] Telechargement de la derniere version du projet...
-curl -L -sS --fail -o dz-star.zip https://github.com/LaurentVoanhcool/DZ-STAR-IA-BY-VOANH/archive/refs/heads/main.zip
+curl -L -sS --fail -o dz-star.zip https://github.com/matique2026ai-ux/DZ-STAR-IA-BY-VOANH/archive/refs/heads/main.zip
 if errorlevel 1 goto :horsligne
 
 if exist "DZ-STAR-IA-BY-VOANH-main" rmdir /s /q "DZ-STAR-IA-BY-VOANH-main"
